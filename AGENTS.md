@@ -1,0 +1,38 @@
+# Connaissances dépôt — E-Bâtisseurs by ELECTRON
+
+## Stack
+
+- Next.js 15 App Router, React 19, TypeScript strict, Tailwind v4 (CSS-first dans `app/globals.css`).
+- PostgreSQL + Prisma 6 (`prisma/schema.prisma`, seed `prisma/seed.ts`).
+- Vitest pour les tests unitaires ; script `scripts/smoke.ts` pour l'E2E HTTP.
+
+## Commandes
+
+- `npm run dev` / `npm run build` / `npm start` (port 3000).
+- `npm run db:push`, `npm run db:seed`, `npm run db:reset`.
+- `npm run lint` = `tsc --noEmit`.
+- `npm test` = vitest.
+- `npm run totp` affiche le code TOTP courant du fondateur.
+
+## Conventions
+
+- Tout est en français (UI, messages d'erreur, libellés).
+- Les montants sont en FCFA entiers ; utiliser `lib/money.ts` (`computeTotals`, `formatXof`, `deliveryFeeXof`).
+- Les libellés d'énumérations passent par `lib/labels.ts` et `lib/units.ts`, jamais d'enum brut dans l'UI.
+- Les routes API renvoient des erreurs via `lib/http.ts` (`errorResponse`) et `forbiddenResponse` conserve `code` (`STEP_UP_REQUIRED`, `NOT_FOUNDER`).
+- Les pages qui lisent la base sont `dynamic = "force-dynamic"` (pas de prérendu avec données).
+- Les composants client qui utilisent `useSearchParams` sont enveloppés dans `<Suspense>`.
+
+## Sécurité
+
+- Domaine agents réservé au fondateur : `requireFounder`, `requireFounderStepUp`.
+- Approbations et kill switch exigent un step-up frais (5 min).
+- Contenu externe : `lib/injection.ts` (scan + wrap) avant tout passage au modèle.
+- Audit chaîné : `lib/audit.ts` ; ne jamais contourner `appendAudit` sur une action sensible.
+
+## Pièges connus
+
+- Ne pas redémarrer `next start` sans tuer l'ancien processus : sinon l'ancien serveur garde le port et sert des chunks obsolètes (erreur client « Application error »).
+- Après un rebuild, vérifier que le hash de chunk référencé dans le HTML existe bien dans `.next/static/chunks/app/...`.
+- `file_editor` échoue si le dossier parent n'existe pas : créer avec `mkdir -p` d'abord.
+- Le seed est idempotent (upsert) mais recrée des commandes de démonstration seulement si absentes.
