@@ -10,7 +10,10 @@ const schema = z.object({
   items: z.array(z.object({ productId: z.string().min(1), quantity: z.number().int().min(1).max(100_000) })).min(1).max(100),
   customerName: z.string().min(2).max(120),
   customerPhone: z.string().min(6).max(30),
-  customerEmail: z.string().email().optional(),
+  customerEmail: z.preprocess(
+    (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+    z.string().email().optional(),
+  ),
   deliveryAddress: z.string().min(5).max(300),
   deliveryCity: z.string().min(2).max(80),
   paymentMethod: z.enum(["MOBILE_MONEY", "CARD", "BANK_TRANSFER", "CASH_ON_DELIVERY", "INSTALLMENT"]),

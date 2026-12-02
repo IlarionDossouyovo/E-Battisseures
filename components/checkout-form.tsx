@@ -47,7 +47,7 @@ export function CheckoutForm({
       const res = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, items, quoteToken }),
+        body: JSON.stringify({ ...form, customerEmail: form.customerEmail.trim() || undefined, items, quoteToken }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Commande impossible");
