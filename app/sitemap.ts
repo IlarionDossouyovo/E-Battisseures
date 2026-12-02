@@ -11,7 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     db.category.findMany({ select: { slug: true } }),
   ]);
 
-  const staticRoutes = ["", "/catalogue", "/estimation", "/chantiers", "/parrainage", "/legal/cgv", "/legal/confidentialite", "/legal/mentions"];
+  const staticRoutes = ["", "/couverture", "/catalogue", "/estimation", "/chantiers", "/parrainage", "/legal/cgv", "/legal/confidentialite", "/legal/mentions"];
 
   return [
     ...staticRoutes.map((route) => ({

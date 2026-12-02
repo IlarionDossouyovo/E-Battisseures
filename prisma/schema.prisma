@@ -866,6 +866,7 @@ model Memory {
 
 model AuditLog {
   id        String        @id @default(cuid())
+  seq       Int           @unique @default(autoincrement())
   actorId   String?
   actor     User?         @relation(fields: [actorId], references: [id])
   actorRole String?

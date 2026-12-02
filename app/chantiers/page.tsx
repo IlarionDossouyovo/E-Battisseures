@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Icon } from "@/components/icons";
+import { env } from "@/lib/env";
 
 export const metadata: Metadata = {
   title: "Comptes Pro & gestion de chantiers",
@@ -53,14 +54,23 @@ export default function ProPage() {
             <p className="mt-1 text-xs muted">Réponse sous 24 heures ouvrées.</p>
             <div className="mt-4 space-y-2">
               <Link href="/inscription?pro=1" className="btn btn-primary w-full">Créer mon compte Pro <Icon name="arrow" size={15} /></Link>
-              <a
-                href="https://wa.me/22990000001?text=Bonjour%2C%20je%20souhaite%20ouvrir%20un%20compte%20Pro%20E-B%C3%A2tisseurs"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn w-full"
-              >
-                <Icon name="whatsapp" size={16} /> Parler à un conseiller
-              </a>
+              {env.whatsappConfigured ? (
+                <a
+                  href={`https://wa.me/${env.whatsappNumber}?text=${encodeURIComponent("Bonjour, je souhaite ouvrir un compte Pro E-Bâtisseurs")}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn w-full"
+                >
+                  <Icon name="whatsapp" size={16} /> Parler à un conseiller
+                </a>
+              ) : (
+                <a
+                  href={`mailto:${env.brevoSenderEmail}?subject=${encodeURIComponent("Compte Pro E-Bâtisseurs")}`}
+                  className="btn w-full"
+                >
+                  <Icon name="doc" size={16} /> Écrire à l&apos;équipe
+                </a>
+              )}
             </div>
             <div className="mt-4 rounded-lg p-3 text-[11px] muted" style={{ background: "var(--bg-elevated)" }}>
               Pièces à prévoir : IFU, registre de commerce, contact du responsable achats.

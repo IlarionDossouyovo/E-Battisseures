@@ -51,3 +51,13 @@
 - Le panier est vidé après création réussie de la commande (`useCart().clear()`), pas après paiement.
 - L'e-mail est facultatif : le client envoie `undefined` si vide, et l'API normalise `""` en `undefined` (sinon Zod `.email()` rejette la commande).
 - Les libellés d'énumération passent par `lib/labels.ts` (noms Prisma exacts : `BANK_TRANSFER`, `INSTALLMENT`, `PLANNED`).
+
+## Audit, scan et fondateur (vérifié localement, 2026-12-02)
+
+- `AuditLog.seq` (autoincrement) ordonne la chaîne ; ne jamais trier par `createdAt` seul (collisions à la milliseconde).
+- Le hash couvre un JSON canonique (`canonicalJson`) : JSONB réordonne les clés de `metadata`, donc `JSON.stringify(metadata)` brut casse la chaîne.
+- `scripts/repair-audit.ts` recalcule les hashes existants après un changement de canonicalisation ; à lancer serveur arrêté.
+- `npm run scan` vérifie 115 routes (statiques, produits, catégories, villes, commande, devis), les assets et les accès protégés. Base : `SCAN_BASE_URL`.
+- `npm run smoke` couvre santé, catalogue, devis, commande, paiement mock, session, login fondateur TOTP, permissions et run agent. Nettoyer les commandes/devis `Smoke Test` après.
+- WhatsApp : `WHATSAPP_NUMBER` est un placeholder (`22990000000`). `env.whatsappConfigured` masque le lien et propose l'e-mail Brevo tant qu'aucun numéro réel n'est fourni.
+- Accès fondateur validé en direct : ADMIN reçoit 403 `NOT_FOUNDER` sur `/api/agents/*` et `/api/audit`, et 307 vers `/espace?acces=refuse` sur `/tour-de-controle`.

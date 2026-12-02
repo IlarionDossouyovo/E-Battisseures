@@ -58,21 +58,4 @@ export function Icon({ name, size = 20, ...props }: { name: keyof typeof paths |
   );
 }
 
-export function Logo({ size = 34 }: { size?: number }) {
-  return (
-    <span
-      className="inline-flex items-center justify-center rounded-[10px] font-semibold"
-      style={{
-        width: size,
-        height: size,
-        background: "linear-gradient(140deg, var(--accent) 0%, var(--accent-strong) 100%)",
-        color: "var(--accent-contrast)",
-        fontFamily: "var(--font-display)",
-        fontSize: size * 0.56,
-        boxShadow: "0 8px 18px -10px rgba(154,116,32,.9)",
-      }}
-    >
-      E
-    </span>
-  );
-}
+export { BrandMark as Logo } from "./brand-logo";

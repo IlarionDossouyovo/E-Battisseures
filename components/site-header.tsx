@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Icon, Logo } from "./icons";
+import { Icon } from "./icons";
+import { BrandLockup } from "./brand-logo";
 import { ThemeToggle } from "./theme-toggle";
 import { useCart } from "./cart-provider";
 
@@ -33,14 +34,8 @@ export function SiteHeader() {
       style={{ background: "color-mix(in srgb, var(--bg) 86%, transparent)" }}
     >
       <div className="container-ebat flex h-16 items-center gap-4">
-        <Link href="/" className="flex items-center gap-2.5">
-          <Logo size={34} />
-          <span className="hidden leading-tight sm:block">
-            <span className="block text-[15px] font-semibold tracking-tight">E-Bâtisseurs</span>
-            <span className="block text-[10px] uppercase tracking-[0.18em]" style={{ color: "var(--text-faint)" }}>
-              by ELECTRON
-            </span>
-          </span>
+        <Link href="/" aria-label="E-Bâtisseurs — accueil">
+          <BrandLockup size={36} />
         </Link>
 
         <nav className="ml-4 hidden items-center gap-1 lg:flex">

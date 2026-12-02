@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Icon, Logo } from "./icons";
+import { Icon } from "./icons";
+import { BrandMark } from "./brand-logo";
 import { env } from "@/lib/env";
 
 export function SiteFooter() {
@@ -8,7 +9,7 @@ export function SiteFooter() {
       <div className="container-ebat grid gap-10 py-14 md:grid-cols-4">
         <div className="md:col-span-2">
           <div className="flex items-center gap-2.5">
-            <Logo size={32} />
+            <BrandMark size={36} />
             <div>
               <p className="text-sm font-semibold">E-Bâtisseurs by ELECTRON</p>
               <p className="text-[10px] uppercase tracking-[0.18em]" style={{ color: "var(--text-faint)" }}>
@@ -37,6 +38,7 @@ export function SiteFooter() {
             <li><Link href="/chantiers" className="hover:underline">Comptes Pro</Link></li>
             <li><Link href="/espace" className="hover:underline">Suivi de commande</Link></li>
             <li><Link href="/parrainage" className="hover:underline">Parrainage</Link></li>
+            <li><Link href="/couverture" className="hover:underline">Page de couverture</Link></li>
           </ul>
         </div>
 
@@ -49,14 +51,20 @@ export function SiteFooter() {
             <li><Link href="/legal/confidentialite" className="hover:underline">Confidentialité</Link></li>
             <li><Link href="/legal/mentions" className="hover:underline">Mentions légales</Link></li>
             <li>
-              <a
-                href={`https://wa.me/${env.whatsappNumber}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 hover:underline"
-              >
-                <Icon name="whatsapp" size={14} /> WhatsApp
-              </a>
+              {env.whatsappConfigured ? (
+                <a
+                  href={`https://wa.me/${env.whatsappNumber}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 hover:underline"
+                >
+                  <Icon name="whatsapp" size={14} /> WhatsApp
+                </a>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 faint" title="Numéro WhatsApp professionnel à configurer">
+                  <Icon name="whatsapp" size={14} /> WhatsApp bientôt
+                </span>
+              )}
             </li>
           </ul>
         </div>

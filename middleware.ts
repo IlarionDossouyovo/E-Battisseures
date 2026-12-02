@@ -25,6 +25,9 @@ export function middleware(request: NextRequest) {
   if (pathname.startsWith("/api/")) {
     response.headers.set("Cache-Control", "no-store");
   }
+  if (pathname.startsWith("/tour-de-controle")) {
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
   return response;
 }
 

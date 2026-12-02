@@ -6,6 +6,8 @@ const num = (v: string | undefined, fallback: number) => {
   return Number.isFinite(n) ? n : fallback;
 };
 
+const whatsappNumber = (process.env.WHATSAPP_NUMBER ?? "").replace(/\D/g, "");
+
 export const env = {
   nodeEnv: process.env.NODE_ENV ?? "development",
   appUrl: process.env.APP_URL ?? "http://localhost:3000",
@@ -34,7 +36,8 @@ export const env = {
   fedapayWebhookSecret: process.env.FEDAPAY_WEBHOOK_SECRET ?? "",
   brevoApiKey: process.env.BREVO_API_KEY ?? "",
   brevoSenderEmail: process.env.BREVO_SENDER_EMAIL ?? "no-reply@electron.bj",
-  whatsappNumber: process.env.WHATSAPP_NUMBER ?? "22990000000",
+  whatsappNumber: whatsappNumber || "22990000000",
+  whatsappConfigured: Boolean(whatsappNumber) && !whatsappNumber.startsWith("229900000"),
   storageDir: process.env.STORAGE_DIR ?? "./storage",
   maxUploadMb: num(process.env.MAX_UPLOAD_MB, 15),
   demoMode: bool(process.env.DEMO_MODE, process.env.NODE_ENV !== "production"),

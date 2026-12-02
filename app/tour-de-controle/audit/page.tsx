@@ -7,7 +7,7 @@ import { db } from "@/lib/db";
 import { Icon } from "@/components/icons";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Journal d'audit" };
+export const metadata: Metadata = { title: "Journal d'audit", robots: { index: false, follow: false } };
 
 export default async function AuditPage() {
   const principal = await getPrincipal();

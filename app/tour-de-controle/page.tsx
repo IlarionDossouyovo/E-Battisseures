@@ -14,7 +14,7 @@ import { AgentConsole } from "@/components/agent-console";
 import { Icon } from "@/components/icons";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Tour de contrôle 360" };
+export const metadata: Metadata = { title: "Tour de contrôle 360", robots: { index: false, follow: false } };
 
 export default async function ControlTowerPage() {
   const principal = await getPrincipal();
