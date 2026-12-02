@@ -13,7 +13,6 @@ export function CartView() {
   const [mode, setMode] = useState<"cart" | "quote" | "checkout">("cart");
   const [quoteLoading, setQuoteLoading] = useState(false);
   const [quoteError, setQuoteError] = useState<string | null>(null);
-  const [quoteInfo, setQuoteInfo] = useState<{ customerName: string; customerPhone: string } | null>(null);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -133,7 +132,7 @@ export function CartView() {
 
           {mode === "checkout" && (
             <div className="mt-5">
-              <CheckoutForm items={items.map((i) => ({ productId: i.productId, quantity: i.quantity }))} defaultName={quoteInfo?.customerName} defaultPhone={quoteInfo?.customerPhone} />
+              <CheckoutForm items={items.map((i) => ({ productId: i.productId, quantity: i.quantity }))} defaultEmail={email} />
               <button type="button" onClick={() => setMode("cart")} className="btn btn-ghost mt-2 w-full">Retour au panier</button>
             </div>
           )}

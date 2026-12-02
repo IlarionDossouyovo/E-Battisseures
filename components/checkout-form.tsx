@@ -11,17 +11,20 @@ export function CheckoutForm({
   quoteToken,
   defaultName = "",
   defaultPhone = "",
+  defaultEmail = "",
   submitLabel = "Confirmer la commande",
 }: {
   items: CheckoutItem[];
   quoteToken?: string;
   defaultName?: string;
   defaultPhone?: string;
+  defaultEmail?: string;
   submitLabel?: string;
 }) {
   const [form, setForm] = useState({
     customerName: defaultName,
     customerPhone: defaultPhone,
+    customerEmail: defaultEmail,
     deliveryAddress: "",
     deliveryCity: "Cotonou",
     paymentMethod: "MOBILE_MONEY",
@@ -61,6 +64,10 @@ export function CheckoutForm({
           <label className="label" htmlFor="customerPhone">Téléphone</label>
           <input id="customerPhone" className="input" required value={form.customerPhone} onChange={(e) => setForm({ ...form, customerPhone: e.target.value })} placeholder="+229 97 00 00 00" />
         </div>
+      </div>
+      <div>
+        <label className="label" htmlFor="customerEmail">E-mail (optionnel, pour la confirmation)</label>
+        <input id="customerEmail" type="email" className="input" value={form.customerEmail} onChange={(e) => setForm({ ...form, customerEmail: e.target.value })} placeholder="vous@exemple.bj" />
       </div>
       <div>
         <label className="label" htmlFor="deliveryAddress">Adresse de livraison (chantier)</label>
