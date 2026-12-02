@@ -40,7 +40,7 @@ export async function sendNotification(input: NotificationInput) {
           sender: { email: env.brevoSenderEmail, name: "E-Bâtisseurs by ELECTRON" },
           to: [{ email, name: user?.name ?? email }],
           subject: input.title,
-          htmlContent: `<p>${input.body.replace(/</g, "&lt;")}</p>`,
+          htmlContent: `<p>${input.body.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p>`,
         }),
       });
       if (!res.ok) throw new Error(`Brevo ${res.status}`);

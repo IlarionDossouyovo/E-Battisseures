@@ -31,7 +31,8 @@ export default async function HomePage() {
   const revenue = revenue30._sum.totalXof ?? 0;
   const aiCost = aiCost30._sum.costXof ?? 0;
   const lowStockCount = lowStockRows.filter((s) => s.quantity - s.reserved <= s.minLevel).length;
-  const aiRatio = revenue > 0 ? `${((aiCost / revenue) * 100).toFixed(1).replace(".", ",")} %` : "—";
+  const ratio = revenue > 0 ? (aiCost / revenue) * 100 : null;
+  const aiRatio = ratio === null ? "—" : ratio > 0 && ratio < 0.05 ? "< 0,1 %" : `${ratio.toFixed(1).replace(".", ",")} %`;
   const brief = `« ${lowStockCount} alerte${lowStockCount > 1 ? "s" : ""} stock, ${overdueInvoices} facture${overdueInvoices > 1 ? "s" : ""} en retard, ${pendingApprovals} approbation${pendingApprovals > 1 ? "s" : ""} en attente. ${
     lowStockCount > 0 ? "Proposition : réapprovisionner les références sous seuil." : "Aucune action critique requise."
   } »`;

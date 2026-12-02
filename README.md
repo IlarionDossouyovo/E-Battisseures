@@ -123,6 +123,14 @@ tests/               vitest
 - SMS et WhatsApp Cloud API ne sont pas encore branchés (Brevo couvre l'e-mail).
 - Notifications temps réel (SSE) et application mobile non incluses.
 
+## Déploiement Vercel
+
+- **Production** : https://battisseurs-dossouyovoauguste-9539.vercel.app
+- Projet Vercel `battisseurs`, framework Next.js, Node 22, build `prisma generate && next build`.
+- Déploiement automatique à chaque push sur `main` (intégration GitHub).
+- Variables configurées côté Vercel : base Neon, secrets d'authentification, Gemini, Brevo, `APP_URL`.
+- `STORAGE_DIR=/tmp/storage` : les documents uploadés ne sont pas persistants sur Vercel.
+
 ## Mise en production
 
 1. Renseigner toutes les variables du `.env.example` (secrets forts, `APP_URL` HTTPS).
@@ -130,3 +138,4 @@ tests/               vitest
 3. Brancher un fournisseur de paiement et configurer les webhooks.
 4. Configurer un stockage objet privé pour les documents et un antivirus.
 5. Activer les sauvegardes PostgreSQL et la rotation des secrets.
+6. Remplacer le simulateur de paiement et vérifier le domaine d'envoi Brevo.

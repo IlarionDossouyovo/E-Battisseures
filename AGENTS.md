@@ -36,3 +36,11 @@
 - Après un rebuild, vérifier que le hash de chunk référencé dans le HTML existe bien dans `.next/static/chunks/app/...`.
 - `file_editor` échoue si le dossier parent n'existe pas : créer avec `mkdir -p` d'abord.
 - Le seed est idempotent (upsert) mais recrée des commandes de démonstration seulement si absentes.
+
+## Déploiement
+
+- Vercel projet `battisseurs` (équipe `team_8CTGirwmwkNXnaQdguhGFuc3`), production : https://battisseurs-dossouyovoauguste-9539.vercel.app
+- Auto-deploy GitHub sur `main` ; build `prisma generate && next build`, Node 22.
+- Prisma exige `binaryTargets = ["native", "rhel-openssl-3.0.x"]` pour les fonctions Vercel.
+- Variables d'environnement à maintenir dans Vercel : `DATABASE_URL` (Neon pooled), `AUTH_SECRET`, `TOTP_ENCRYPTION_KEY`, `FOUNDER_*`, `WEBAUTHN_*`, `GOOGLE_AI_*`, `BREVO_*`, `STORAGE_DIR=/tmp/storage`.
+- Après modification d'une variable Vercel, redéployer pour la prendre en compte.
