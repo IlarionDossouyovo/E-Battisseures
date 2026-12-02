@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Icon } from "./icons";
+import { useCart } from "./cart-provider";
 import { formatXof } from "@/lib/money";
 
 type CheckoutItem = { productId: string; quantity: number };
@@ -12,6 +13,8 @@ export function CheckoutForm({
   defaultName = "",
   defaultPhone = "",
   defaultEmail = "",
+  deliveryCity: controlledCity,
+  onDeliveryCityChange,
   submitLabel = "Confirmer la commande",
 }: {
   items: CheckoutItem[];
@@ -19,14 +22,17 @@ export function CheckoutForm({
   defaultName?: string;
   defaultPhone?: string;
   defaultEmail?: string;
+  deliveryCity?: string;
+  onDeliveryCityChange?: (city: string) => void;
   submitLabel?: string;
 }) {
+  const { clear } = useCart();
   const [form, setForm] = useState({
     customerName: defaultName,
     customerPhone: defaultPhone,
     customerEmail: defaultEmail,
     deliveryAddress: "",
-    deliveryCity: "Cotonou",
+    deliveryCity: controlledCity ?? "Cotonou",
     paymentMethod: "MOBILE_MONEY",
     notes: "",
   });
@@ -45,6 +51,7 @@ export function CheckoutForm({
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Commande impossible");
+      clear();
       if (data.checkoutUrl) window.location.href = data.checkoutUrl;
       else window.location.href = `/commande/${data.orderId}`;
     } catch (err) {
@@ -76,7 +83,15 @@ export function CheckoutForm({
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
           <label className="label" htmlFor="deliveryCity">Ville</label>
-          <select id="deliveryCity" className="input" value={form.deliveryCity} onChange={(e) => setForm({ ...form, deliveryCity: e.target.value })}>
+          <select
+            id="deliveryCity"
+            className="input"
+            value={form.deliveryCity}
+            onChange={(e) => {
+              setForm({ ...form, deliveryCity: e.target.value });
+              onDeliveryCityChange?.(e.target.value);
+            }}
+          >
             {["Cotonou", "Abomey-Calavi", "Porto-Novo", "Sèmè-Podji", "Ouidah", "Parakou", "Bohicon", "Autre"].map((city) => (
               <option key={city} value={city}>{city}</option>
             ))}
@@ -115,14 +130,17 @@ export function CheckoutForm({
   );
 }
 
-export function OrderSummary({ subtotalXof, deliveryXof = 0 }: { subtotalXof: number; deliveryXof?: number }) {
+export function OrderSummary({ subtotalXof, deliveryXof }: { subtotalXof: number; deliveryXof?: number }) {
   const taxXof = Math.round(subtotalXof * 0.18);
-  const total = subtotalXof + taxXof + deliveryXof;
+  const total = subtotalXof + taxXof + (deliveryXof ?? 0);
   return (
     <div className="space-y-2 text-sm">
       <div className="flex justify-between"><span className="muted">Sous-total HT</span><span>{formatXof(subtotalXof)}</span></div>
       <div className="flex justify-between"><span className="muted">TVA (18 %)</span><span>{formatXof(taxXof)}</span></div>
-      <div className="flex justify-between"><span className="muted">Livraison</span><span>{deliveryXof ? formatXof(deliveryXof) : "Offerte"}</span></div>
+      <div className="flex justify-between">
+        <span className="muted">Livraison</span>
+        <span>{deliveryXof === undefined ? "Calculée à la commande" : deliveryXof ? formatXof(deliveryXof) : "Offerte"}</span>
+      </div>
       <div className="divider my-2" />
       <div className="flex justify-between text-base font-semibold"><span>Total TTC</span><span style={{ color: "var(--accent-strong)" }}>{formatXof(total)}</span></div>
     </div>

@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useCart } from "./cart-provider";
 import { CheckoutForm, OrderSummary } from "./checkout-form";
 import { Icon } from "./icons";
-import { formatXof } from "@/lib/money";
+import { deliveryFeeXof, formatXof } from "@/lib/money";
 
 export function CartView() {
   const { items, subtotalXof, setQuantity, remove, ready } = useCart();
@@ -16,6 +16,7 @@ export function CartView() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
+  const [city, setCity] = useState("Cotonou");
 
   async function createQuote(event: React.FormEvent) {
     event.preventDefault();
@@ -95,7 +96,7 @@ export function CartView() {
       <div className="lg:sticky lg:top-24 lg:self-start">
         <div className="surface p-5">
           <h2 className="text-sm font-semibold">Récapitulatif</h2>
-          <div className="mt-4"><OrderSummary subtotalXof={subtotalXof} /></div>
+          <div className="mt-4"><OrderSummary subtotalXof={subtotalXof} deliveryXof={mode === "checkout" ? deliveryFeeXof(city, subtotalXof) : undefined} /></div>
 
           {mode === "cart" && (
             <div className="mt-5 space-y-2">
@@ -132,7 +133,12 @@ export function CartView() {
 
           {mode === "checkout" && (
             <div className="mt-5">
-              <CheckoutForm items={items.map((i) => ({ productId: i.productId, quantity: i.quantity }))} defaultEmail={email} />
+              <CheckoutForm
+                items={items.map((i) => ({ productId: i.productId, quantity: i.quantity }))}
+                defaultEmail={email}
+                deliveryCity={city}
+                onDeliveryCityChange={setCity}
+              />
               <button type="button" onClick={() => setMode("cart")} className="btn btn-ghost mt-2 w-full">Retour au panier</button>
             </div>
           )}
