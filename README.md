@@ -110,11 +110,17 @@ scripts/             totp.ts, smoke.ts
 tests/               vitest
 ```
 
-## Limites connues (démo)
+## Services connectés
 
-- `AI_PROVIDER=mock` : réponses déterministes calculées sur la base. Renseigner `GOOGLE_AI_API_KEY` pour un LLM réel.
-- `PAYMENT_PROVIDER=mock` : le simulateur remplace KKiaPay/FedaPay. Les webhooks sont déjà signés HMAC.
-- E-mails/SMS/WhatsApp : files de notification créées en base, connecteurs à brancher.
+- **Base** : PostgreSQL managé Neon (`DATABASE_URL`), schéma synchronisé par `prisma db push`.
+- **IA** : Gemini (`AI_PROVIDER=google`, modèle `gemini-3.1-flash-lite`), repli déterministe si l'API est indisponible.
+- **E-mail** : Brevo, envoi réel des confirmations de commande et parrainages (`BREVO_API_KEY`, `BREVO_SENDER_EMAIL`).
+- **Paiement** : simulateur tant que `PAYMENT_PROVIDER=mock` ; les connecteurs KKiaPay et FedaPay sont prêts, webhooks signés HMAC.
+
+## Limites connues
+
+- Aucune clé FedaPay/KKiaPay fournie : les paiements restent simulés.
+- SMS et WhatsApp Cloud API ne sont pas encore branchés (Brevo couvre l'e-mail).
 - Notifications temps réel (SSE) et application mobile non incluses.
 
 ## Mise en production

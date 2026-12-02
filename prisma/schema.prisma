@@ -563,6 +563,7 @@ model Order {
   deliveryCity    String
   customerName    String
   customerPhone   String
+  customerEmail   String?
   referralCode    String?
   notes           String?
   createdAt       DateTime      @default(now())

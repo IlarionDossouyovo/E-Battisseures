@@ -89,7 +89,8 @@ export async function llmComplete(input: {
     const tin = data.usage?.prompt_tokens ?? tokensIn;
     const tout = data.usage?.completion_tokens ?? estimateTokens(text);
     return { text, tokensIn: tin, tokensOut: tout, provider: "openai", costXof: Math.ceil((tin + tout) * XOF_PER_TOKEN) };
-  } catch {
+  } catch (error) {
+    console.warn(`[llm] ${env.aiProvider} indisponible : ${error instanceof Error ? error.message : "erreur inconnue"}`);
     return {
       text: input.fallback,
       tokensIn,

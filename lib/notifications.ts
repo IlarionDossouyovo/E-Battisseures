@@ -3,6 +3,8 @@ import { env } from "./env";
 
 export type NotificationInput = {
   userId?: string | null;
+  email?: string | null;
+  phone?: string | null;
   channel: "WHATSAPP" | "SMS" | "EMAIL" | "PUSH";
   title: string;
   body: string;
@@ -11,7 +13,7 @@ export type NotificationInput = {
 /**
  * Passerelle de communication. Brevo est utilisé pour e-mail/SMS ;
  * WhatsApp Cloud API si WHATSAPP_TOKEN est configuré.
- * Sans clé, la notification est journalisée en base (statut QUEUED) sans envoi externe.
+ * Sans clé, la notification reste en file (statut QUEUED) sans envoi externe.
  */
 export async function sendNotification(input: NotificationInput) {
   const record = await db.notification.create({
@@ -23,33 +25,40 @@ export async function sendNotification(input: NotificationInput) {
     },
   });
 
+  const user = input.userId ? await db.user.findUnique({ where: { id: input.userId } }) : null;
+  const email = input.email ?? user?.email ?? null;
+  const phone = input.phone ?? user?.phone ?? null;
+
   try {
-    if (input.channel === "EMAIL" && env.brevoApiKey) {
-      const user = input.userId ? await db.user.findUnique({ where: { id: input.userId } }) : null;
-      if (user?.email) {
-        const res = await fetch("https://api.brevo.com/v3/smtp/email", {
-          method: "POST",
-          headers: { "api-key": env.brevoApiKey, "Content-Type": "application/json" },
-          body: JSON.stringify({
-            sender: { email: env.brevoSenderEmail, name: "E-Bâtisseurs by ELECTRON" },
-            to: [{ email: user.email, name: user.name }],
-            subject: input.title,
-            htmlContent: `<p>${input.body.replace(/</g, "&lt;")}</p>`,
-          }),
-        });
-        if (!res.ok) throw new Error(`Brevo ${res.status}`);
-      }
+    let delivered = false;
+
+    if (input.channel === "EMAIL" && env.brevoApiKey && email) {
+      const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+        method: "POST",
+        headers: { "api-key": env.brevoApiKey, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sender: { email: env.brevoSenderEmail, name: "E-Bâtisseurs by ELECTRON" },
+          to: [{ email, name: user?.name ?? email }],
+          subject: input.title,
+          htmlContent: `<p>${input.body.replace(/</g, "&lt;")}</p>`,
+        }),
+      });
+      if (!res.ok) throw new Error(`Brevo ${res.status}`);
+      delivered = true;
     }
-    if ((input.channel === "SMS" || input.channel === "WHATSAPP") && env.brevoApiKey && input.channel === "SMS") {
-      const user = input.userId ? await db.user.findUnique({ where: { id: input.userId } }) : null;
-      if (user?.phone) {
-        const res = await fetch("https://api.brevo.com/v3/transactionalSMS/sms", {
-          method: "POST",
-          headers: { "api-key": env.brevoApiKey, "Content-Type": "application/json" },
-          body: JSON.stringify({ sender: "EBATIS", recipient: user.phone.replace(/\D/g, ""), content: input.body.slice(0, 160) }),
-        });
-        if (!res.ok) throw new Error(`Brevo SMS ${res.status}`);
-      }
+
+    if (input.channel === "SMS" && env.brevoApiKey && phone) {
+      const res = await fetch("https://api.brevo.com/v3/transactionalSMS/sms", {
+        method: "POST",
+        headers: { "api-key": env.brevoApiKey, "Content-Type": "application/json" },
+        body: JSON.stringify({ sender: "EBATIS", recipient: phone.replace(/\D/g, ""), content: input.body.slice(0, 160) }),
+      });
+      if (!res.ok) throw new Error(`Brevo SMS ${res.status}`);
+      delivered = true;
+    }
+
+    if (delivered) {
+      return db.notification.update({ where: { id: record.id }, data: { status: "SENT", sentAt: new Date() } });
     }
     return record;
   } catch {

@@ -1,5 +1,6 @@
 import type { PaymentMethod, Prisma } from "@prisma/client";
 import { db } from "./db";
+import { sendNotification } from "./notifications";
 import { computeTotals, deliveryFeeXof } from "./money";
 import { resolveUnitPrice } from "./catalog";
 import { randomToken } from "./crypto";
@@ -107,6 +108,7 @@ export async function createOrder(input: CreateOrderInput) {
         deliveryCity: input.deliveryCity.trim(),
         customerName: input.customerName.trim(),
         customerPhone: input.customerPhone.trim(),
+        customerEmail: input.customerEmail?.trim() || null,
         referralCode: input.referralCode?.trim() || null,
         notes: input.notes?.trim() || null,
         lines: {
@@ -146,11 +148,11 @@ export async function createOrder(input: CreateOrderInput) {
  * Idempotent : une commande déjà confirmée n'est pas retraitée.
  */
 export async function confirmOrderPaid(orderId: string, paymentId: string) {
-  return db.$transaction(async (tx) => {
+  const result = await db.$transaction(async (tx) => {
     const order = await tx.order.findUnique({ where: { id: orderId }, include: { lines: true } });
     if (!order) throw new OrderValidationError("Commande introuvable.");
     if (order.status !== "PENDING") {
-      return { alreadyConfirmed: true, order };
+      return { alreadyConfirmed: true as const, order };
     }
 
     const payment = await tx.payment.findUnique({ where: { id: paymentId } });
@@ -217,15 +219,7 @@ export async function confirmOrderPaid(orderId: string, paymentId: string) {
       ],
     });
 
-    await tx.notification.create({
-      data: {
-        userId: confirmed.userId,
-        channel: "EMAIL",
-        title: `Commande ${confirmed.number} confirmée`,
-        body: `Votre paiement de ${confirmed.totalXof} FCFA a été confirmé.`,
-      },
-    });
-
+    let referrerId: string | null = null;
     if (confirmed.referralCode) {
       const referrer = await tx.user.findUnique({ where: { referralCode: confirmed.referralCode } });
       if (referrer && referrer.id !== confirmed.userId) {
@@ -240,20 +234,33 @@ export async function confirmOrderPaid(orderId: string, paymentId: string) {
               convertedAt: new Date(),
             },
           });
-          await tx.notification.create({
-            data: {
-              userId: referrer.id,
-              channel: "EMAIL",
-              title: "Parrainage converti",
-              body: `Votre code ${confirmed.referralCode} a généré une commande. Récompense : 5 000 FCFA.`,
-            },
-          });
+          referrerId = referrer.id;
         }
       }
     }
 
-    return { alreadyConfirmed: false, order: confirmed, invoice };
+    return { alreadyConfirmed: false as const, order: confirmed, invoice, referrerId };
   });
+
+  if (!result.alreadyConfirmed) {
+    await sendNotification({
+      userId: result.order.userId,
+      email: result.order.customerEmail,
+      channel: "EMAIL",
+      title: `Commande ${result.order.number} confirmée`,
+      body: `Votre paiement de ${result.order.totalXof} FCFA a été confirmé.`,
+    });
+    if (result.referrerId) {
+      await sendNotification({
+        userId: result.referrerId,
+        channel: "EMAIL",
+        title: "Parrainage converti",
+        body: `Votre code ${result.order.referralCode} a généré une commande. Récompense : 5 000 FCFA.`,
+      });
+    }
+  }
+
+  return result;
 }
 
 export async function orderStats() {
