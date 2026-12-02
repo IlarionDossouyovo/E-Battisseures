@@ -44,3 +44,10 @@
 - Prisma exige `binaryTargets = ["native", "rhel-openssl-3.0.x"]` pour les fonctions Vercel.
 - Variables d'environnement à maintenir dans Vercel : `DATABASE_URL` (Neon pooled), `AUTH_SECRET`, `TOTP_ENCRYPTION_KEY`, `FOUNDER_*`, `WEBAUTHN_*`, `GOOGLE_AI_*`, `BREVO_*`, `STORAGE_DIR=/tmp/storage`.
 - Après modification d'une variable Vercel, redéployer pour la prendre en compte.
+
+## Tunnel d'achat (vérifié en production, commit `a66ee14`)
+
+- Récapitulatif : la livraison est calculée par `deliveryFeeXof(city, subtotal)` (5 000 FCFA Cotonou/Calavi/Porto-Novo, 15 000 ailleurs, offerte dès 500 000). Le total affiché doit toujours égaler celui de la commande créée.
+- Le panier est vidé après création réussie de la commande (`useCart().clear()`), pas après paiement.
+- L'e-mail est facultatif : le client envoie `undefined` si vide, et l'API normalise `""` en `undefined` (sinon Zod `.email()` rejette la commande).
+- Les libellés d'énumération passent par `lib/labels.ts` (noms Prisma exacts : `BANK_TRANSFER`, `INSTALLMENT`, `PLANNED`).
