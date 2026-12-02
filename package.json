@@ -18,7 +18,8 @@
     "smoke": "tsx scripts/smoke.ts",
     "scan": "tsx scripts/scan.ts",
     "agents:audit": "tsx scripts/agents-audit.ts",
-    "totp": "tsx scripts/totp.ts"
+    "totp": "tsx scripts/totp.ts",
+    "pages:audit": "tsx scripts/pages-audit.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

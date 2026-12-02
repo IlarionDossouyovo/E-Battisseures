@@ -2,16 +2,20 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { decryptSecret } from "@/lib/crypto";
+import { verifyPassword } from "@/lib/password";
 import { verifyTotp } from "@/lib/totp";
 import { appendAudit } from "@/lib/audit";
 import { createSession, SESSION_COOKIE } from "@/lib/session";
 import { rateLimit } from "@/lib/rate-limit";
 import { env } from "@/lib/env";
 
-const schema = z.object({
-  email: z.string().email(),
-  code: z.string().regex(/^\d{6}$/, "Code à 6 chiffres requis"),
-});
+const schema = z
+  .object({
+    email: z.string().email(),
+    password: z.string().min(1).max(200).optional(),
+    code: z.string().regex(/^\d{6}$/, "Code à 6 chiffres requis").optional(),
+  })
+  .refine((data) => Boolean(data.password || data.code), { message: "Mot de passe ou code requis" });
 
 const MAX_ATTEMPTS = 5;
 const LOCK_MINUTES = 15;
@@ -31,7 +35,7 @@ export async function POST(request: Request) {
   const user = await db.user.findUnique({ where: { email } });
   const genericError = NextResponse.json({ error: "Identifiants invalides" }, { status: 401 });
 
-  if (!user || !user.totpEnabled || !user.totpSecret) {
+  if (!user) {
     await appendAudit({ action: "LOGIN_FAILED", actorRole: "ANONYME", ip, userAgent, severity: "WARNING", metadata: { email } });
     return genericError;
   }
@@ -39,7 +43,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Compte temporairement verrouillé" }, { status: 423 });
   }
 
-  const valid = verifyTotp(decryptSecret(user.totpSecret), parsed.data.code);
+  const method = parsed.data.password ? "password" : "totp";
+  let valid = false;
+  if (parsed.data.password) {
+    valid = await verifyPassword(parsed.data.password, user.passwordHash);
+  } else if (parsed.data.code && user.totpEnabled && user.totpSecret) {
+    valid = verifyTotp(decryptSecret(user.totpSecret), parsed.data.code);
+  }
+
   if (!valid) {
     const attempts = user.failedAttempts + 1;
     await db.user.update({
@@ -56,7 +67,7 @@ export async function POST(request: Request) {
       ip,
       userAgent,
       severity: attempts >= MAX_ATTEMPTS ? "CRITICAL" : "WARNING",
-      metadata: { attempts },
+      metadata: { attempts, method },
     });
     if (attempts >= MAX_ATTEMPTS) {
       await db.alert.create({
@@ -87,7 +98,7 @@ export async function POST(request: Request) {
     entityId: user.id,
     ip,
     userAgent,
-    metadata: { method: "totp" },
+    metadata: { method },
   });
   await db.alert.create({
     data: {

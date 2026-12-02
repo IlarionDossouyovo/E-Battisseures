@@ -72,6 +72,14 @@ async function main() {
   const anonymous = await api("/api/auth/session");
   check("Session anonyme", anonymous.body?.authenticated === false);
 
+  if (process.env.FOUNDER_PASSWORD) {
+    const passwordLogin = await api("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email: process.env.FOUNDER_EMAIL, password: process.env.FOUNDER_PASSWORD }),
+    });
+    check("Connexion fondateur (mot de passe)", passwordLogin.status === 200 && passwordLogin.body?.user?.role === "FOUNDER");
+  }
+
   const secret = process.env.FOUNDER_TOTP_SECRET;
   if (secret) {
     const login = await api("/api/auth/login", {

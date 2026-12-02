@@ -5,23 +5,49 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Icon, Logo } from "@/components/icons";
 
+type Tab = "password" | "totp" | "passkey";
+
 function LoginInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const next = searchParams.get("next");
-  const [tab, setTab] = useState<"totp" | "passkey">("totp");
+  const [tab, setTab] = useState<Tab>("password");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  function safeNext() {
+    return next && next.startsWith("/") && !next.startsWith("//") ? next : null;
+  }
+
   function redirectFor(role?: string) {
-    const target = next ?? (role === "FOUNDER" ? "/tour-de-controle" : "/espace");
-    router.push(target);
+    router.push(safeNext() ?? (role === "FOUNDER" ? "/tour-de-controle" : "/espace"));
     router.refresh();
   }
 
-  async function submitTotp(event: React.FormEvent) {
+  async function loginWithPassword(event: React.FormEvent) {
+    event.preventDefault();
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Connexion refusée");
+      redirectFor(data.user?.role);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Erreur inconnue");
+      setLoading(false);
+    }
+  }
+
+  async function loginWithTotp(event: React.FormEvent) {
     event.preventDefault();
     setLoading(true);
     setError(null);
@@ -67,29 +93,69 @@ function LoginInner() {
     }
   }
 
+  function handleSubmit(event: React.FormEvent) {
+    if (tab === "passkey") {
+      event.preventDefault();
+      void loginWithPasskey();
+      return;
+    }
+    if (tab === "password") void loginWithPassword(event);
+    else void loginWithTotp(event);
+  }
+
   return (
     <div className="container-ebat flex min-h-[70vh] max-w-md flex-col justify-center py-12">
       <div className="mb-6 flex flex-col items-center text-center">
         <Logo size={44} />
         <h1 className="display mt-4 text-[28px]">Accès sécurisé</h1>
-        <p className="mt-1 text-sm muted">Authentification forte par passkey, code TOTP en secours.</p>
+        <p className="mt-1 text-sm muted">Mot de passe, code TOTP ou passkey.</p>
       </div>
 
       <div className="surface p-6">
-        <div className="mb-5 flex rounded-full p-1" style={{ background: "var(--surface-2)" }}>
-          <button type="button" onClick={() => setTab("totp")} className={`btn btn-sm flex-1 ${tab === "totp" ? "btn-primary" : "btn-ghost"}`}>
+        <div className="mb-5 grid grid-cols-3 gap-1 rounded-full p-1" style={{ background: "var(--surface-2)" }}>
+          <button type="button" onClick={() => setTab("password")} className={`btn btn-sm ${tab === "password" ? "btn-primary" : "btn-ghost"}`}>
+            Mot de passe
+          </button>
+          <button type="button" onClick={() => setTab("totp")} className={`btn btn-sm ${tab === "totp" ? "btn-primary" : "btn-ghost"}`}>
             Code TOTP
           </button>
-          <button type="button" onClick={() => setTab("passkey")} className={`btn btn-sm flex-1 ${tab === "passkey" ? "btn-primary" : "btn-ghost"}`}>
+          <button type="button" onClick={() => setTab("passkey")} className={`btn btn-sm ${tab === "passkey" ? "btn-primary" : "btn-ghost"}`}>
             Passkey
           </button>
         </div>
 
-        <form onSubmit={submitTotp} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="label" htmlFor="email">Adresse e-mail</label>
             <input id="email" type="email" className="input" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="vous@exemple.bj" autoComplete="username" />
           </div>
+
+          {tab === "password" && (
+            <div>
+              <label className="label" htmlFor="password">Mot de passe</label>
+              <div className="relative">
+                <input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  className="input pr-20"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Votre mot de passe"
+                  autoComplete="current-password"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((value) => !value)}
+                  className="absolute inset-y-0 right-2 my-auto h-7 rounded-md px-2 text-[11px] font-semibold"
+                  style={{ color: "var(--accent-strong)" }}
+                >
+                  {showPassword ? "Masquer" : "Afficher"}
+                </button>
+              </div>
+            </div>
+          )}
+
           {tab === "totp" && (
             <div>
               <label className="label" htmlFor="code">Code à 6 chiffres</label>
@@ -110,13 +176,13 @@ function LoginInner() {
 
           {error && <p className="rounded-lg px-3 py-2 text-sm" style={{ background: "var(--danger-soft)", color: "var(--danger)" }}>{error}</p>}
 
-          {tab === "totp" ? (
-            <button type="submit" className="btn btn-primary w-full" disabled={loading}>
-              {loading ? "Vérification…" : "Se connecter"}
-            </button>
-          ) : (
+          {tab === "passkey" ? (
             <button type="button" onClick={loginWithPasskey} className="btn btn-primary w-full" disabled={loading || !email}>
               <Icon name="lock" size={15} /> {loading ? "Vérification…" : "Utiliser ma passkey"}
+            </button>
+          ) : (
+            <button type="submit" className="btn btn-primary w-full" disabled={loading}>
+              {loading ? "Vérification…" : "Se connecter"}
             </button>
           )}
         </form>
@@ -131,7 +197,8 @@ function LoginInner() {
       </div>
 
       <p className="mt-5 text-center text-xs faint">
-        Pas encore de compte ? <Link href="/catalogue" className="underline">Commandez en tant qu'invité</Link> ou{" "}
+        Pas encore de compte ? <Link href="/inscription" className="underline">Créez un compte</Link>,{" "}
+        <Link href="/catalogue" className="underline">commandez en invité</Link> ou{" "}
         <Link href="/chantiers" className="underline">ouvrez un compte Pro</Link>.
       </p>
     </div>

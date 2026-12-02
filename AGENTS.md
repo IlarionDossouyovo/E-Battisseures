@@ -57,7 +57,8 @@
 - `AuditLog.seq` (autoincrement) ordonne la chaîne ; ne jamais trier par `createdAt` seul (collisions à la milliseconde).
 - Le hash couvre un JSON canonique (`canonicalJson`) : JSONB réordonne les clés de `metadata`, donc `JSON.stringify(metadata)` brut casse la chaîne.
 - `scripts/repair-audit.ts` recalcule les hashes existants après un changement de canonicalisation ; à lancer serveur arrêté.
-- `npm run scan` vérifie désormais 210 routes (statiques, produits, catégories, sous-catégories, métiers, blog, installer, villes, commande, devis), les assets PWA, le QR SVG, le manifest et les accès protégés. Base : `SCAN_BASE_URL`.
+- `npm run scan` vérifie désormais 213 routes (statiques, produits, catégories, sous-catégories, métiers, blog, installer, simulateur, villes, commande, devis), les assets PWA, le QR SVG, le manifest et les accès protégés. Base : `SCAN_BASE_URL`.
+- `npm run pages:audit` inventorie les 26 fichiers `page.tsx` (19 statiques, 7 dynamiques), teste chaque page statique et vérifie que tous les liens des en-têtes/pieds de page pointent vers une page existante. Base : `SCAN_BASE_URL`.
 - `npm run smoke` couvre santé, catalogue, devis, commande, paiement mock, session, login fondateur TOTP, permissions, run agent et refus ADMIN sur les agents. Nettoyer les commandes/devis `Smoke Test` après.
 - `npm run agents:audit` vérifie que les 11 agents en base correspondent au registre (mission, autonomie, budget, outils whitelistés, actifs, aucun agent hors registre).
 - WhatsApp : `WHATSAPP_NUMBER` est un placeholder (`22990000000`). `env.whatsappConfigured` masque le lien et propose l'e-mail Brevo tant qu'aucun numéro réel n'est fourni.
@@ -73,3 +74,12 @@
 - PWA : `app/manifest.ts`, `public/sw.js`, `components/pwa-register.tsx`, `components/install-button.tsx`, page `/installer` avec QR généré par `lib/qr.ts`. Le QR utilise `x-forwarded-host`/`host` de la requête (pas `APP_URL`), donc il suit le domaine courant.
 - Icônes PWA générées avec `sharp` dans `public/brand/` (`icon-192`, `icon-512`, `icon-1024`, `apple-touch-icon`, `icon-maskable-512`).
 - Tests : `tests/content.test.ts` (intégrité métiers/blog) et `tests/qr.test.ts` (SVG QR).
+
+## Authentification et page fondateur (2026-12-02)
+
+- `lib/password.ts` : hachage scrypt (N=16384, r=8, p=1, sel 16 octets, clé 64 octets) avec comparaison `timingSafeEqual`. Ne jamais stocker ni journaliser un mot de passe en clair.
+- `POST /api/auth/login` accepte soit `password`, soit `code` TOTP. Les comptes sans `passwordHash` utilisent le code TOTP ; les comptes avec hash utilisent le mot de passe. Passkey reste disponible.
+- Cinq échecs verrouillent le compte 15 minutes ; chaque échec/succès est journalisé et une alerte de connexion est créée.
+- La page `/connexion` propose trois onglets : Mot de passe, Code TOTP, Passkey. Elle redirige le fondateur vers `/tour-de-controle` et les autres vers `/espace`, avec protection contre les redirections ouvertes via `next`.
+- Le compte fondateur est identifié par `role = FOUNDER` en base. `prisma/seed.ts` met à jour l'email existant et n'ajoute un `passwordHash` que si `FOUNDER_PASSWORD` est défini. Le mot de passe réel ne doit figurer que dans `.env` (ignoré par Git) ou dans le gestionnaire de secrets Vercel.
+- Les actions sensibles du fondateur (approbations, kill switch) exigent toujours un step-up TOTP frais, même après connexion par mot de passe.

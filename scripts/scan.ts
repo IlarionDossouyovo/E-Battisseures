@@ -34,7 +34,7 @@ async function main() {
 
   const staticRoutes = [
     "/", "/couverture", "/catalogue", "/catalogue?tri=prix_asc", "/metiers", "/blog", "/blog?categorie=Toiture", "/installer",
-    "/estimation", "/chantiers", "/panier", "/connexion", "/inscription", "/parrainage",
+    "/estimation", "/chantiers", "/panier", "/connexion", "/inscription", "/parrainage", "/paiement/simulateur",
     "/legal/cgv", "/legal/confidentialite", "/legal/mentions",
     "/sitemap.xml", "/robots.txt", "/manifest.webmanifest", "/api/health",
   ];

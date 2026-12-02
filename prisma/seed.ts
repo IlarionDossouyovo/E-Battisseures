@@ -1,6 +1,7 @@
 import "dotenv/config";
 import { PrismaClient, type Unit } from "@prisma/client";
 import { encryptSecret } from "../lib/crypto";
+import { hashPassword } from "../lib/password";
 import { totp } from "../lib/totp";
 import { env } from "../lib/env";
 import { AGENT_DEFINITIONS } from "../lib/agents/registry";
@@ -355,20 +356,26 @@ async function main() {
   });
 
   const founderSecret = env.founderTotpSecret || DEMO_TOTP_SECRET;
-  const founder = await db.user.upsert({
-    where: { email: env.founderEmail },
-    create: {
-      email: env.founderEmail,
-      name: "B-Lyon — Fondateur ELECTRON",
-      phone: "+22990000001",
-      role: "FOUNDER",
-      referralCode: "FOUNDER2026",
-      totpSecret: encryptSecret(founderSecret),
-      totpEnabled: true,
-      city: "Cotonou",
-    },
-    update: { role: "FOUNDER", totpSecret: encryptSecret(founderSecret), totpEnabled: true },
-  });
+  const founderPasswordHash = process.env.FOUNDER_PASSWORD ? await hashPassword(process.env.FOUNDER_PASSWORD) : undefined;
+  const existingFounder = await db.user.findFirst({ where: { role: "FOUNDER" }, orderBy: { createdAt: "asc" } });
+  const founderData = {
+    email: env.founderEmail,
+    name: "B-Lyon — Fondateur ELECTRON",
+    role: "FOUNDER" as const,
+    totpSecret: encryptSecret(founderSecret),
+    totpEnabled: true,
+    ...(founderPasswordHash ? { passwordHash: founderPasswordHash } : {}),
+  };
+  const founder = existingFounder
+    ? await db.user.update({ where: { id: existingFounder.id }, data: founderData })
+    : await db.user.create({
+        data: {
+          ...founderData,
+          phone: "+22990000001",
+          referralCode: "FOUNDER2026",
+          city: "Cotonou",
+        },
+      });
 
   const staff: Array<[string, string, "ADMIN" | "MANAGER" | "SALES" | "WAREHOUSE" | "DRIVER" | "ACCOUNTANT" | "SUPPORT"]> = [
     ["admin@electron.bj", "Awa Admin", "ADMIN"],

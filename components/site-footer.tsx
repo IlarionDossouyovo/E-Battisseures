@@ -41,6 +41,7 @@ export function SiteFooter() {
             <li><Link href="/chantiers" className="hover:underline">Comptes Pro</Link></li>
             <li><Link href="/espace" className="hover:underline">Suivi de commande</Link></li>
             <li><Link href="/parrainage" className="hover:underline">Parrainage</Link></li>
+            <li><Link href="/paiement/simulateur" className="hover:underline">Simulateur de paiement</Link></li>
             <li><Link href="/couverture" className="hover:underline">Page de couverture</Link></li>
           </ul>
         </div>
