@@ -11,9 +11,9 @@ const ORDER_STATUS: Record<string, string> = {
 const PAYMENT_METHOD: Record<string, string> = {
   MOBILE_MONEY: "Mobile Money",
   CARD: "Carte bancaire",
-  TRANSFER: "Virement",
+  BANK_TRANSFER: "Virement",
   CASH_ON_DELIVERY: "À la livraison",
-  INSTALLMENTS: "Paiement échelonné",
+  INSTALLMENT: "Paiement échelonné",
 };
 
 const PROJECT_STATUS: Record<string, string> = {
@@ -23,6 +23,14 @@ const PROJECT_STATUS: Record<string, string> = {
   ON_HOLD: "Suspendu",
   COMPLETED: "Terminé",
   CANCELLED: "Annulé",
+};
+
+const DELIVERY_STATUS: Record<string, string> = {
+  PLANNED: "Planifiée",
+  LOADING: "Chargement",
+  IN_TRANSIT: "En route",
+  DELIVERED: "Livrée",
+  FAILED: "Échec",
 };
 
 const RUN_STATUS: Record<string, string> = {
@@ -50,4 +58,5 @@ export const orderStatusLabel = (value: string) => label(ORDER_STATUS, value);
 export const paymentMethodLabel = (value: string) => label(PAYMENT_METHOD, value);
 export const projectStatusLabel = (value: string) => label(PROJECT_STATUS, value);
 export const runStatusLabel = (value: string) => label(RUN_STATUS, value);
+export const deliveryStatusLabel = (value: string) => label(DELIVERY_STATUS, value);
 export const paymentStatusLabel = (value: string) => label(PAYMENT_STATUS, value);

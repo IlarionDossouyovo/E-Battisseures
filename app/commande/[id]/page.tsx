@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { paymentMethodLabel, paymentStatusLabel } from "@/lib/labels";
+import { deliveryStatusLabel, paymentMethodLabel, paymentStatusLabel } from "@/lib/labels";
 import { unitLabel } from "@/lib/units";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -122,7 +122,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           <p className="mt-2 text-[11px] faint">Dépôt : {order.warehouse?.name ?? "à affecter"}</p>
           {order.delivery && (
             <p className="mt-2 text-[11px] faint">
-              Statut logistique : {order.delivery.status}
+              Statut logistique : {deliveryStatusLabel(order.delivery.status)}
               {order.delivery.scheduledAt ? ` · prévue le ${order.delivery.scheduledAt.toLocaleDateString("fr-FR")}` : ""}
             </p>
           )}
@@ -136,7 +136,11 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           {order.payments.map((payment) => (
             <p key={payment.id} className="mt-1 text-[11px] faint">Paiement {payment.provider} · {paymentStatusLabel(payment.status)}</p>
           ))}
-          <p className="mt-3 text-[11px] faint">Un reçu vous est envoyé par e-mail et WhatsApp après confirmation.</p>
+          <p className="mt-3 text-[11px] faint">
+            {order.customerEmail
+              ? `Un reçu a été envoyé à ${order.customerEmail}.`
+              : "Aucun e-mail renseigné : conservez cette page comme reçu."}
+          </p>
         </div>
       </div>
     </div>
