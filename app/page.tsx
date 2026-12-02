@@ -9,13 +9,32 @@ import { formatXof } from "@/lib/money";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [categories, featured, productCount, warehouseCount, orderCount] = await Promise.all([
-    listCategories(),
-    featuredProducts(8),
-    db.product.count({ where: { isActive: true } }),
-    db.warehouse.count({ where: { isActive: true } }),
-    db.order.count(),
-  ]);
+  const since = new Date(Date.now() - 30 * 86_400_000);
+  const [categories, featured, productCount, warehouseCount, orders30, revenue30, aiCost30, activeAgents, lowStockRows, overdueInvoices, pendingApprovals] =
+    await Promise.all([
+      listCategories(),
+      featuredProducts(8),
+      db.product.count({ where: { isActive: true } }),
+      db.warehouse.count({ where: { isActive: true } }),
+      db.order.count({ where: { createdAt: { gte: since } } }),
+      db.order.aggregate({
+        _sum: { totalXof: true },
+        where: { status: { in: ["CONFIRMED", "DELIVERED"] }, confirmedAt: { gte: since } },
+      }),
+      db.agentRun.aggregate({ _sum: { costXof: true }, where: { createdAt: { gte: since } } }),
+      db.agent.count({ where: { isEnabled: true } }),
+      db.stock.findMany({ select: { quantity: true, reserved: true, minLevel: true } }),
+      db.invoice.count({ where: { status: { in: ["ISSUED", "PARTIALLY_PAID"] }, dueDate: { lt: new Date() } } }),
+      db.approval.count({ where: { status: "PENDING" } }),
+    ]);
+
+  const revenue = revenue30._sum.totalXof ?? 0;
+  const aiCost = aiCost30._sum.costXof ?? 0;
+  const lowStockCount = lowStockRows.filter((s) => s.quantity - s.reserved <= s.minLevel).length;
+  const aiRatio = revenue > 0 ? `${((aiCost / revenue) * 100).toFixed(1).replace(".", ",")} %` : "—";
+  const brief = `« ${lowStockCount} alerte${lowStockCount > 1 ? "s" : ""} stock, ${overdueInvoices} facture${overdueInvoices > 1 ? "s" : ""} en retard, ${pendingApprovals} approbation${pendingApprovals > 1 ? "s" : ""} en attente. ${
+    lowStockCount > 0 ? "Proposition : réapprovisionner les références sous seuil." : "Aucune action critique requise."
+  } »`;
 
   return (
     <>
@@ -72,10 +91,10 @@ export default async function HomePage() {
               </div>
               <div className="mt-5 grid grid-cols-2 gap-3">
                 {[
-                  ["CA 30 jours", formatXof(4_860_000)],
-                  ["Commandes", String(Math.max(orderCount, 3))],
-                  ["Agents actifs", "11"],
-                  ["Coût IA / CA", "0,7 %"],
+                  ["CA 30 jours", formatXof(revenue)],
+                  ["Commandes", String(orders30)],
+                  ["Agents actifs", String(activeAgents)],
+                  ["Coût IA / CA", aiRatio],
                 ].map(([label, value]) => (
                   <div key={label} className="rounded-lg border p-3" style={{ background: "rgba(255,255,255,.03)", borderColor: "#232b34" }}>
                     <p className="text-[10px] uppercase tracking-wider" style={{ color: "#8b96a3" }}>{label}</p>
@@ -86,8 +105,7 @@ export default async function HomePage() {
               <div className="mt-4 rounded-lg border p-3.5" style={{ background: "rgba(255,255,255,.03)", borderColor: "#232b34" }}>
                 <p className="text-[10px] uppercase tracking-wider" style={{ color: "#8b96a3" }}>Brief de l'orchestrateur</p>
                 <p className="mt-1.5 text-[12.5px] leading-relaxed" style={{ color: "#cfd6de" }}>
-                  « 3 alertes stock, 1 facture impayée à 45 jours, 2 approbations en attente.
-                  Proposition : réapprovisionner 200 sacs de ciment chez CIMBÉNIN. »
+                  {brief}
                 </p>
                 <div className="mt-3 flex gap-2">
                   <span className="rounded-full px-2 py-1 text-[10px] font-semibold" style={{ background: "rgba(217,180,95,.16)", color: "#e8c87f" }}>

@@ -129,9 +129,12 @@ export function planToolCalls(input: string): PlannedCall[] {
   return calls;
 }
 
-function agentForTool(preferred: AgentDefinition, tool: string): AgentDefinition {
-  if (preferred.tools.includes(tool)) return preferred;
-  return AGENT_DEFINITIONS.find((a) => a.tools.includes(tool)) ?? preferred;
+/** Choisit l'agent couvrant le plus d'outils planifiés : une question multi-domaines ne doit pas échouer. */
+function agentForCalls(preferred: AgentDefinition, tools: string[]): AgentDefinition {
+  const candidates = [preferred, ...AGENT_DEFINITIONS.filter((a) => a.key !== preferred.key)];
+  return candidates
+    .map((agent) => ({ agent, covered: tools.filter((t) => agent.tools.includes(t)).length }))
+    .sort((a, b) => b.covered - a.covered)[0].agent;
 }
 
 export type AgentRunResult = {
@@ -165,9 +168,9 @@ export async function runAgent(input: {
   const injection = scanForInjection(input.message);
 
   await ensureAgentRecords();
-  const calls = planToolCalls(input.message);
-  const primaryTool = calls[0].tool;
-  const agentDef = agentForTool(baseAgent, primaryTool);
+  const planned = planToolCalls(input.message);
+  const agentDef = agentForCalls(baseAgent, planned.map((c) => c.tool));
+  const calls = planned.filter((c) => agentDef.tools.includes(c.tool));
   const agentRecord = await db.agent.findUniqueOrThrow({ where: { key: agentDef.key } });
 
   const monthStart = new Date();
