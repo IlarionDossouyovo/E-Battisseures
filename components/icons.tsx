@@ -37,6 +37,10 @@ const paths: Record<string, string> = {
   menu: "M4 6h16M4 12h16M4 18h16",
   bell: "M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8M13.7 21a2 2 0 0 1-3.4 0",
   trend: "m3 17 6-6 4 4 8-8M15 7h6v6",
+  download: "M12 3v12m0 0 4-4m-4 4-4-4M4 17v3h16v-3",
+  qr: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14h1",
+  smartphone: "M7 2h10v20H7zM11 18h2",
+  wind: "M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h8a2.5 2.5 0 1 1-2.5 2.5",
 };
 
 export function Icon({ name, size = 20, ...props }: { name: keyof typeof paths | string; size?: number } & SVGProps<SVGSVGElement>) {

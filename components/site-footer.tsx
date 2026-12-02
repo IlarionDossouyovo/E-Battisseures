@@ -34,6 +34,9 @@ export function SiteFooter() {
           </p>
           <ul className="space-y-2 text-sm muted">
             <li><Link href="/catalogue" className="hover:underline">Catalogue</Link></li>
+            <li><Link href="/metiers" className="hover:underline">Métiers & templates</Link></li>
+            <li><Link href="/blog" className="hover:underline">Blog chantier</Link></li>
+            <li><Link href="/installer" className="hover:underline">Installer l&apos;application</Link></li>
             <li><Link href="/estimation" className="hover:underline">Estimation par photo</Link></li>
             <li><Link href="/chantiers" className="hover:underline">Comptes Pro</Link></li>
             <li><Link href="/espace" className="hover:underline">Suivi de commande</Link></li>

@@ -339,7 +339,8 @@ model Category {
   parentId       String?
   parent         Category?  @relation("CategoryTree", fields: [parentId], references: [id])
   children       Category[] @relation("CategoryTree")
-  products       Product[]
+  products       Product[]  @relation("ProductCategory")
+  subcategoryProducts Product[] @relation("ProductSubcategory")
 }
 
 model Supplier {
@@ -367,7 +368,9 @@ model Product {
   name          String
   description   String
   categoryId    String
-  category      Category        @relation(fields: [categoryId], references: [id])
+  category      Category        @relation("ProductCategory", fields: [categoryId], references: [id])
+  subcategoryId String?
+  subcategory   Category?       @relation("ProductSubcategory", fields: [subcategoryId], references: [id])
   supplierId    String?
   supplier      Supplier?       @relation(fields: [supplierId], references: [id])
   unit          Unit            @default(UNITE)
@@ -392,6 +395,7 @@ model Product {
   purchaseLines PurchaseOrderLine[]
 
   @@index([categoryId])
+  @@index([subcategoryId])
   @@index([supplierId])
   @@index([isActive, isFeatured])
 }

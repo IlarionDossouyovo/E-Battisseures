@@ -85,6 +85,17 @@ async function main() {
 
     const agent = await api("/api/agents/run", { method: "POST", body: JSON.stringify({ message: "Quelles références sont en rupture ?" }) });
     check("Agent IA + sources", agent.status === 200 && typeof agent.body?.answer === "string" && agent.body?.sources?.length > 0);
+
+    const runs = await api("/api/agents/runs");
+    check("Journal agents accessible au fondateur", runs.status === 200 && Array.isArray(runs.body?.runs));
+
+    const adminLogin = await api("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email: "admin@electron.bj", code: totp(process.env.DEMO_TOTP_SECRET ?? "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP") }),
+    });
+    check("Connexion ADMIN (démo)", adminLogin.status === 200 && adminLogin.body?.user?.role === "ADMIN");
+    const forbidden = await api("/api/agents/runs");
+    check("Agents refusés hors fondateur", forbidden.status === 403);
   } else {
     check("Connexion fondateur", false, "FOUNDER_TOTP_SECRET absent");
   }

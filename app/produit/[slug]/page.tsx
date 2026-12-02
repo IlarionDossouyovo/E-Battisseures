@@ -43,6 +43,14 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         <Link href="/catalogue" className="hover:underline">Catalogue</Link>
         <span>/</span>
         <Link href={`/catalogue?categorie=${product.category.slug}`} className="hover:underline">{product.category.name}</Link>
+        {product.subcategory && (
+          <>
+            <span>/</span>
+            <Link href={`/catalogue?categorie=${product.category.slug}&sous-categorie=${product.subcategory.slug}`} className="hover:underline">
+              {product.subcategory.name}
+            </Link>
+          </>
+        )}
       </nav>
 
       <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr]">

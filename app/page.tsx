@@ -228,6 +228,36 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <section className="container-ebat py-6">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em]" style={{ color: "var(--accent-strong)" }}>Aller plus loin</p>
+            <h2 className="display mt-1 text-[28px]">Métiers, conseils et application</h2>
+          </div>
+          <Link href="/metiers" className="btn btn-sm">Tous les métiers <Icon name="arrow" size={14} /></Link>
+        </div>
+        <div className="grid gap-4 md:grid-cols-3">
+          <Link href="/metiers" className="surface group p-5 transition-transform hover:-translate-y-0.5">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl" style={{ background: "var(--accent-soft)", color: "var(--accent-strong)" }}><Icon name="helmet" size={19} /></span>
+            <h3 className="mt-4 text-base font-semibold">11 métiers, 33 templates</h3>
+            <p className="mt-1.5 text-[12px] leading-relaxed muted">Pages premium par corps de métier, prestations et formules personnalisées.</p>
+            <span className="mt-4 inline-flex items-center gap-1.5 text-[11.5px] font-semibold" style={{ color: "var(--accent-strong)" }}>Explorer <Icon name="arrow" size={14} /></span>
+          </Link>
+          <Link href="/blog" className="surface group p-5 transition-transform hover:-translate-y-0.5">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl" style={{ background: "var(--accent-soft)", color: "var(--accent-strong)" }}><Icon name="doc" size={19} /></span>
+            <h3 className="mt-4 text-base font-semibold">Le blog chantier</h3>
+            <p className="mt-1.5 text-[12px] leading-relaxed muted">Prix, budgets, étanchéité, carrelage et sécurité : des guides concrets.</p>
+            <span className="mt-4 inline-flex items-center gap-1.5 text-[11.5px] font-semibold" style={{ color: "var(--accent-strong)" }}>Lire les articles <Icon name="arrow" size={14} /></span>
+          </Link>
+          <Link href="/installer" className="surface group p-5 transition-transform hover:-translate-y-0.5">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl" style={{ background: "var(--accent-soft)", color: "var(--accent-strong)" }}><Icon name="qr" size={19} /></span>
+            <h3 className="mt-4 text-base font-semibold">Installer l&apos;application</h3>
+            <p className="mt-1.5 text-[12px] leading-relaxed muted">Scannez le QR code, ajoutez l&apos;icône et gardez le catalogue à portée de main.</p>
+            <span className="mt-4 inline-flex items-center gap-1.5 text-[11.5px] font-semibold" style={{ color: "var(--accent-strong)" }}>Voir le QR code <Icon name="arrow" size={14} /></span>
+          </Link>
+        </div>
+      </section>
+
       <section className="container-ebat pb-16">
         <div
           className="relative overflow-hidden rounded-2xl border p-8 lg:p-12"

@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
+import { TRADES } from "@/lib/trades";
+import { BLOG_POSTS } from "@/lib/blog";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +13,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     db.category.findMany({ select: { slug: true } }),
   ]);
 
-  const staticRoutes = ["", "/couverture", "/catalogue", "/estimation", "/chantiers", "/parrainage", "/legal/cgv", "/legal/confidentialite", "/legal/mentions"];
+  const staticRoutes = [
+    "",
+    "/couverture",
+    "/catalogue",
+    "/metiers",
+    "/blog",
+    "/installer",
+    "/estimation",
+    "/chantiers",
+    "/parrainage",
+    "/legal/cgv",
+    "/legal/confidentialite",
+    "/legal/mentions",
+  ];
 
   return [
     ...staticRoutes.map((route) => ({
@@ -30,6 +45,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${base}/produit/${product.slug}`,
       lastModified: product.updatedAt,
       changeFrequency: "weekly" as const,
+      priority: 0.6,
+    })),
+    ...TRADES.map((trade) => ({
+      url: `${base}/metiers/${trade.slug}`,
+      lastModified: new Date(),
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+    })),
+    ...BLOG_POSTS.map((post) => ({
+      url: `${base}/blog/${post.slug}`,
+      lastModified: new Date(post.date),
+      changeFrequency: "monthly" as const,
       priority: 0.6,
     })),
     ...["cotonou", "abomey-calavi", "porto-novo", "seme-podji"].map((city) => ({

@@ -57,7 +57,19 @@
 - `AuditLog.seq` (autoincrement) ordonne la chaîne ; ne jamais trier par `createdAt` seul (collisions à la milliseconde).
 - Le hash couvre un JSON canonique (`canonicalJson`) : JSONB réordonne les clés de `metadata`, donc `JSON.stringify(metadata)` brut casse la chaîne.
 - `scripts/repair-audit.ts` recalcule les hashes existants après un changement de canonicalisation ; à lancer serveur arrêté.
-- `npm run scan` vérifie 115 routes (statiques, produits, catégories, villes, commande, devis), les assets et les accès protégés. Base : `SCAN_BASE_URL`.
-- `npm run smoke` couvre santé, catalogue, devis, commande, paiement mock, session, login fondateur TOTP, permissions et run agent. Nettoyer les commandes/devis `Smoke Test` après.
+- `npm run scan` vérifie désormais 210 routes (statiques, produits, catégories, sous-catégories, métiers, blog, installer, villes, commande, devis), les assets PWA, le QR SVG, le manifest et les accès protégés. Base : `SCAN_BASE_URL`.
+- `npm run smoke` couvre santé, catalogue, devis, commande, paiement mock, session, login fondateur TOTP, permissions, run agent et refus ADMIN sur les agents. Nettoyer les commandes/devis `Smoke Test` après.
+- `npm run agents:audit` vérifie que les 11 agents en base correspondent au registre (mission, autonomie, budget, outils whitelistés, actifs, aucun agent hors registre).
 - WhatsApp : `WHATSAPP_NUMBER` est un placeholder (`22990000000`). `env.whatsappConfigured` masque le lien et propose l'e-mail Brevo tant qu'aucun numéro réel n'est fourni.
 - Accès fondateur validé en direct : ADMIN reçoit 403 `NOT_FOUNDER` sur `/api/agents/*` et `/api/audit`, et 307 vers `/espace?acces=refuse` sur `/tour-de-controle`.
+
+
+## Catalogue, métiers, blog et PWA (2026-12-02)
+
+- Catégories : relation self `Category.children` (`ProductCategory`) et `Category.subcategoryProducts` (`ProductSubcategory`). `listCategories()` ne renvoie que les parents, avec `children` et `_count.subcategoryProducts`.
+- `Product.subcategoryId` est optionnel ; le seed affecte chaque produit à une sous-catégorie. Filtre : `/catalogue?categorie=...&sous-categorie=...`.
+- Pages métiers : `lib/trades.ts` (11 métiers, 33 templates, services, process, FAQ), hub `/metiers`, détail `/metiers/[slug]` en `force-dynamic`.
+- Blog : `lib/blog.ts` (7 articles), `/blog` avec filtre `?categorie=`, article `/blog/[slug]` statique. JSON-LD Article/FAQ/Service et canonical via `env.appUrl`.
+- PWA : `app/manifest.ts`, `public/sw.js`, `components/pwa-register.tsx`, `components/install-button.tsx`, page `/installer` avec QR généré par `lib/qr.ts`. Le QR utilise `x-forwarded-host`/`host` de la requête (pas `APP_URL`), donc il suit le domaine courant.
+- Icônes PWA générées avec `sharp` dans `public/brand/` (`icon-192`, `icon-512`, `icon-1024`, `apple-touch-icon`, `icon-maskable-512`).
+- Tests : `tests/content.test.ts` (intégrité métiers/blog) et `tests/qr.test.ts` (SVG QR).

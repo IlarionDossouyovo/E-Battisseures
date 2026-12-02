@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   description: "Tous les matériaux de construction, outillage et finitions. Stock par dépôt, prix dégressifs, livraison chantier au Bénin.",
 };
 
-type SearchParams = Promise<{ q?: string; categorie?: string; tri?: string; page?: string; max?: string }>;
+type SearchParams = Promise<{ q?: string; categorie?: string; "sous-categorie"?: string; tri?: string; page?: string; max?: string }>;
 
 export default async function CataloguePage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
@@ -20,13 +20,33 @@ export default async function CataloguePage({ searchParams }: { searchParams: Se
   const sort = (params.tri as "pertinence" | "prix_asc" | "prix_desc" | "nouveau" | undefined) ?? "pertinence";
   const [categories, result] = await Promise.all([
     listCategories(),
-    searchProducts({ q: params.q, category: params.categorie, sort, page, perPage: 12, maxPrice: params.max ? Number(params.max) : undefined }),
+    searchProducts({
+      q: params.q,
+      category: params.categorie,
+      subcategory: params["sous-categorie"],
+      sort,
+      page,
+      perPage: 12,
+      maxPrice: params.max ? Number(params.max) : undefined,
+    }),
   ]);
 
   const activeCategory = categories.find((c) => c.slug === params.categorie);
+  const activeSubcategory = activeCategory?.children.find((c) => c.slug === params["sous-categorie"]);
+  const title = activeSubcategory?.name ?? activeCategory?.name ?? "Tous les produits";
+  const description =
+    activeSubcategory?.description ??
+    activeCategory?.description ??
+    "Prix en FCFA, stock réel par dépôt, paliers dégressifs sur les gros volumes.";
   const buildQuery = (overrides: Record<string, string | undefined>) => {
     const sp = new URLSearchParams();
-    const merged = { q: params.q, categorie: params.categorie, tri: params.tri, ...overrides };
+    const merged = {
+      q: params.q,
+      categorie: params.categorie,
+      "sous-categorie": params["sous-categorie"],
+      tri: params.tri,
+      ...overrides,
+    };
     for (const [key, value] of Object.entries(merged)) if (value) sp.set(key, value);
     const qs = sp.toString();
     return `/catalogue${qs ? `?${qs}` : ""}`;
@@ -38,28 +58,53 @@ export default async function CataloguePage({ searchParams }: { searchParams: Se
         <p className="text-[11px] font-semibold uppercase tracking-[0.16em]" style={{ color: "var(--accent-strong)" }}>
           Catalogue BTP
         </p>
-        <h1 className="display mt-1 text-[34px]">{activeCategory?.name ?? "Tous les produits"}</h1>
-        <p className="mt-2 text-sm muted">
-          {activeCategory?.description ?? "Prix en FCFA, stock réel par dépôt, paliers dégressifs sur les gros volumes."}
-        </p>
+        <h1 className="display mt-1 text-[34px]">{title}</h1>
+        <p className="mt-2 text-sm muted">{description}</p>
       </div>
 
       <div className="mb-6 max-w-2xl"><SearchBar initialQuery={params.q ?? ""} /></div>
 
       <div className="mb-6 flex flex-wrap gap-2">
-        <Link href={buildQuery({ categorie: undefined, page: undefined })} className={`btn btn-sm ${!params.categorie ? "btn-primary" : ""}`}>
+        <Link
+          href={buildQuery({ categorie: undefined, "sous-categorie": undefined, page: undefined })}
+          className={`btn btn-sm ${!params.categorie ? "btn-primary" : ""}`}
+        >
           Toutes
         </Link>
         {categories.map((category) => (
           <Link
             key={category.id}
-            href={buildQuery({ categorie: category.slug, page: undefined })}
+            href={buildQuery({ categorie: category.slug, "sous-categorie": undefined, page: undefined })}
             className={`btn btn-sm ${params.categorie === category.slug ? "btn-primary" : ""}`}
           >
             {category.name}
           </Link>
         ))}
       </div>
+
+      {activeCategory && activeCategory.children.length > 0 && (
+        <div className="mb-6 rounded-xl border p-3" style={{ borderColor: "var(--border)", background: "var(--surface)" }}>
+          <p className="mb-2 text-[10.5px] font-semibold uppercase tracking-[0.14em] faint">Sous-catégories · {activeCategory.name}</p>
+          <div className="flex flex-wrap gap-1.5">
+            <Link
+              href={buildQuery({ "sous-categorie": undefined, page: undefined })}
+              className={`btn btn-sm ${!params["sous-categorie"] ? "btn-primary" : "btn-ghost"}`}
+            >
+              Tout {activeCategory.name}
+            </Link>
+            {activeCategory.children.map((child) => (
+              <Link
+                key={child.id}
+                href={buildQuery({ "sous-categorie": child.slug, page: undefined })}
+                className={`btn btn-sm ${params["sous-categorie"] === child.slug ? "btn-primary" : "btn-ghost"}`}
+              >
+                {child.name}
+                <span className="ml-1 text-[10px] opacity-70">{child._count.subcategoryProducts}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm muted">

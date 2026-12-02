@@ -6,12 +6,23 @@ export type ProductWithStock = Prisma.ProductGetPayload<{
 }>;
 
 export async function listCategories() {
-  return db.category.findMany({ orderBy: { position: "asc" }, include: { _count: { select: { products: true } } } });
+  return db.category.findMany({
+    where: { parentId: null },
+    orderBy: { position: "asc" },
+    include: {
+      children: {
+        orderBy: { position: "asc" },
+        include: { _count: { select: { subcategoryProducts: true } } },
+      },
+      _count: { select: { products: true } },
+    },
+  });
 }
 
 export type SearchParams = {
   q?: string;
   category?: string;
+  subcategory?: string;
   minPrice?: number;
   maxPrice?: number;
   sort?: "pertinence" | "prix_asc" | "prix_desc" | "nouveau";
@@ -24,6 +35,7 @@ export async function searchProducts(params: SearchParams) {
   const perPage = Math.min(48, Math.max(1, params.perPage ?? 12));
   const where: Prisma.ProductWhereInput = { isActive: true };
   if (params.category) where.category = { slug: params.category };
+  if (params.subcategory) where.subcategory = { slug: params.subcategory };
   if (params.q?.trim()) {
     const q = params.q.trim();
     where.OR = [
@@ -54,7 +66,7 @@ export async function searchProducts(params: SearchParams) {
       orderBy: [orderBy, { name: "asc" }],
       skip: (page - 1) * perPage,
       take: perPage,
-      include: { category: true, supplier: true, stocks: true, priceTiers: { orderBy: { minQty: "asc" } } },
+      include: { category: true, subcategory: true, supplier: true, stocks: true, priceTiers: { orderBy: { minQty: "asc" } } },
     }),
     db.product.count({ where }),
   ]);
@@ -66,6 +78,7 @@ export async function getProductBySlug(slug: string) {
     where: { slug },
     include: {
       category: true,
+      subcategory: true,
       supplier: true,
       priceTiers: { orderBy: { minQty: "asc" } },
       stocks: { include: { warehouse: true } },

@@ -1,5 +1,7 @@
 import "dotenv/config";
 import { db } from "../lib/db";
+import { TRADES } from "../lib/trades";
+import { BLOG_POSTS } from "../lib/blog";
 
 const BASE = (process.env.SCAN_BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 const ERROR_MARKERS = ["Application error", "Internal Server Error", "__next_error__", "<title>404"];
@@ -25,20 +27,23 @@ async function checkPage(path: string) {
 async function main() {
   const [products, categories, order, quote] = await Promise.all([
     db.product.findMany({ where: { isActive: true }, select: { slug: true }, take: 3, orderBy: { createdAt: "asc" } }),
-    db.category.findMany({ select: { slug: true } }),
+    db.category.findMany({ where: { parentId: null }, select: { slug: true, children: { select: { slug: true } } } }),
     db.order.findFirst({ orderBy: { createdAt: "desc" }, select: { id: true } }),
     db.quote.findFirst({ orderBy: { createdAt: "desc" }, select: { token: true } }),
   ]);
 
   const staticRoutes = [
-    "/", "/couverture", "/catalogue", "/catalogue?tri=prix_asc", "/estimation", "/chantiers",
-    "/panier", "/connexion", "/inscription", "/parrainage",
+    "/", "/couverture", "/catalogue", "/catalogue?tri=prix_asc", "/metiers", "/blog", "/blog?categorie=Toiture", "/installer",
+    "/estimation", "/chantiers", "/panier", "/connexion", "/inscription", "/parrainage",
     "/legal/cgv", "/legal/confidentialite", "/legal/mentions",
-    "/sitemap.xml", "/robots.txt", "/api/health",
+    "/sitemap.xml", "/robots.txt", "/manifest.webmanifest", "/api/health",
   ];
   const dynamicRoutes = [
     ...products.map((p) => `/produit/${p.slug}`),
     ...categories.map((c) => `/categorie/${c.slug}`),
+    ...categories.flatMap((c) => c.children.map((child) => `/catalogue?categorie=${c.slug}&sous-categorie=${child.slug}`)),
+    ...TRADES.map((trade) => `/metiers/${trade.slug}`),
+    ...BLOG_POSTS.map((post) => `/blog/${post.slug}`),
     ...["cotonou", "abomey-calavi", "porto-novo", "seme-podji"].map((city) => `/ville/${city}`),
     ...(order ? [`/commande/${order.id}`] : []),
     ...(quote ? [`/devis/${quote.token}`] : []),
@@ -54,7 +59,10 @@ async function main() {
     }
   }
 
-  const assetChecks = ["/brand/logo-mark.svg", "/icon.svg"].map(async (path) => {
+  const assetChecks = [
+    "/brand/logo-mark.svg", "/icon.svg", "/brand/icon-192.png", "/brand/icon-512.png",
+    "/brand/icon-maskable-512.png", "/brand/apple-touch-icon.png", "/sw.js",
+  ].map(async (path) => {
     const res = await fetch(`${BASE}${path}`, { redirect: "manual" });
     checks.push({ path, status: res.status, ok: res.status === 200, detail: res.headers.get("content-type") ?? undefined });
   });
@@ -62,6 +70,23 @@ async function main() {
 
   const linkPaths = [...links].sort();
   for (const path of linkPaths) await checkPage(path);
+
+  const { text: installerHtml } = await get("/installer");
+  checks.push({
+    path: "/installer#qr",
+    status: 200,
+    ok: installerHtml.includes("installer-qr-frame") && installerHtml.includes("<svg"),
+    detail: "QR code SVG présent",
+  });
+
+  const manifestRes = await fetch(`${BASE}/manifest.webmanifest`);
+  const manifest = manifestRes.status === 200 ? await manifestRes.json() : null;
+  checks.push({
+    path: "/manifest.webmanifest#icons",
+    status: manifestRes.status,
+    ok: Boolean(manifest?.start_url && manifest?.icons?.length >= 3 && manifest?.display === "standalone"),
+    detail: manifest ? `${manifest.icons.length} icônes` : "manifest illisible",
+  });
 
   const protectedChecks = [
     ["/tour-de-controle", [307, 308]],

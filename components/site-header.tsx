@@ -40,8 +40,10 @@ export function SiteHeader() {
 
         <nav className="ml-4 hidden items-center gap-1 lg:flex">
           <Link href="/catalogue" className="btn btn-ghost btn-sm">Catalogue</Link>
-          <Link href="/estimation" className="btn btn-ghost btn-sm">Estimation chantier</Link>
-          <Link href="/chantiers" className="btn btn-ghost btn-sm">Pro & chantiers</Link>
+          <Link href="/metiers" className="btn btn-ghost btn-sm">Métiers</Link>
+          <Link href="/blog" className="btn btn-ghost btn-sm">Blog</Link>
+          <Link href="/estimation" className="btn btn-ghost btn-sm">Estimation</Link>
+          <Link href="/chantiers" className="btn btn-ghost btn-sm">Pro</Link>
           {user?.role === "FOUNDER" && (
             <Link href="/tour-de-controle" className="btn btn-ghost btn-sm" style={{ color: "var(--accent-strong)" }}>
               <Icon name="chart" size={15} /> Tour de contrôle
@@ -52,6 +54,9 @@ export function SiteHeader() {
         <div className="ml-auto flex items-center gap-1.5">
           <Link href="/catalogue" className="btn btn-ghost !p-2 lg:hidden" aria-label="Rechercher">
             <Icon name="search" size={19} />
+          </Link>
+          <Link href="/installer" className="btn btn-ghost !p-2" aria-label="Installer l'application" title="Installer l'application">
+            <Icon name="download" size={18} />
           </Link>
           <ThemeToggle />
           <Link href="/panier" className="btn btn-ghost !p-2 relative" aria-label="Panier">

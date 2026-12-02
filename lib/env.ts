@@ -7,10 +7,12 @@ const num = (v: string | undefined, fallback: number) => {
 };
 
 const whatsappNumber = (process.env.WHATSAPP_NUMBER ?? "").replace(/\D/g, "");
+const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL;
+const appUrl = process.env.APP_URL ?? (vercelUrl ? `https://${vercelUrl}` : "http://localhost:3000");
 
 export const env = {
   nodeEnv: process.env.NODE_ENV ?? "development",
-  appUrl: process.env.APP_URL ?? "http://localhost:3000",
+  appUrl,
   databaseUrl: process.env.DATABASE_URL ?? "",
   authSecret: process.env.AUTH_SECRET ?? "",
   totpEncryptionKey: process.env.TOTP_ENCRYPTION_KEY ?? "",

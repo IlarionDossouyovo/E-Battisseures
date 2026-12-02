@@ -25,6 +25,92 @@ const CATEGORIES: Array<{ slug: string; name: string; icon: string; description:
   { slug: "finitions-decoration", name: "Finitions & décoration", icon: "sparkle", description: "Moulures, luminaires, accessoires" },
 ];
 
+const SUBCATEGORIES: Record<string, Array<{ slug: string; name: string; description: string }>> = {
+  "gros-oeuvre": [
+    { slug: "ciments-liants", name: "Ciments & liants", description: "Ciments CEM I/II, chaux et liants hydrauliques" },
+    { slug: "aciers-armatures", name: "Aciers & armatures", description: "Fers à béton HA, treillis soudés et fils de fer" },
+    { slug: "agregats", name: "Sables & agrégats", description: "Sable lavé, gravier concassé et remblais" },
+    { slug: "maconnerie-blocs", name: "Maçonnerie & blocs", description: "Parpaings, briques et éléments de maçonnerie" },
+  ],
+  "second-oeuvre": [
+    { slug: "cloisons-plaques", name: "Cloisons & plaques", description: "Carreaux de plâtre, briques creuses et cloisons" },
+    { slug: "platre-enduits", name: "Plâtre & enduits", description: "Sacs de plâtre, enduits de montage et finition" },
+    { slug: "isolation", name: "Isolation", description: "Laines minérales et isolants thermiques" },
+  ],
+  "plomberie-sanitaire": [
+    { slug: "tubes-raccords", name: "Tubes & raccords", description: "PVC pression, évacuation et raccords" },
+    { slug: "robinetterie", name: "Robinetterie", description: "Mitigeurs, robinets et accessoires" },
+    { slug: "sanitaires", name: "Sanitaires", description: "WC, lavabos, receveurs et baignoires" },
+    { slug: "chauffe-eau", name: "Chauffe-eau", description: "Chauffe-eau électriques et solaires" },
+  ],
+  "electricite": [
+    { slug: "cables-fils", name: "Câbles & fils", description: "Câbles H07V-U, souples et gaines" },
+    { slug: "tableaux-protection", name: "Tableaux & protection", description: "Tableaux, disjoncteurs et différentiels" },
+    { slug: "appareillage", name: "Appareillage", description: "Prises, interrupteurs et commandes" },
+  ],
+  "carrelage-revetements": [
+    { slug: "carrelage-sol", name: "Carrelage sol", description: "Grès cérame et carreaux pour sols" },
+    { slug: "faience-murale", name: "Faïence murale", description: "Faïences et carreaux muraux" },
+    { slug: "parquet-stratifie", name: "Parquet & stratifié", description: "Parquets, stratifiés et plinthes" },
+  ],
+  "peinture": [
+    { slug: "peintures-interieures", name: "Peintures intérieures", description: "Acryliques mates et satinées" },
+    { slug: "peintures-exterieures", name: "Peintures extérieures", description: "Glycéro et façades résistantes" },
+    { slug: "enduits-lissage", name: "Enduits & lissage", description: "Enduits de lissage et rebouchage" },
+    { slug: "vernis-lasure", name: "Vernis & lasure", description: "Vernis polyuréthane et lasures bois" },
+  ],
+  "menuiserie": [
+    { slug: "bois-coffrage", name: "Bois & coffrage", description: "Planches, chevrons et coffrage" },
+    { slug: "portes-fenetres", name: "Portes & fenêtres", description: "Portes intérieures et blocs-portes" },
+    { slug: "aluminium", name: "Aluminium", description: "Fenêtres et menuiseries aluminium" },
+  ],
+  "toiture": [
+    { slug: "toles-couvertures", name: "Tôles & couvertures", description: "Bacs acier, tôles ondulées et faîtières" },
+    { slug: "etancheite", name: "Étanchéité", description: "Membranes bitumineuses et accessoires" },
+    { slug: "accessoires-toiture", name: "Accessoires toiture", description: "Faîtières, rives et fixations" },
+  ],
+  "outillage": [
+    { slug: "electroportatif", name: "Électroportatif", description: "Perforateurs, meuleuses et niveaux laser" },
+    { slug: "consommables", name: "Consommables", description: "Disques, forets et abrasifs" },
+    { slug: "outillage-main", name: "Outillage à main", description: "Outils manuels pour chantier" },
+  ],
+  "quincaillerie": [
+    { slug: "visserie-fixation", name: "Visserie & fixation", description: "Vis, chevilles et fixations" },
+    { slug: "serrurerie", name: "Serrurerie", description: "Serrures, cylindres et poignées" },
+  ],
+  "securite-chantier": [
+    { slug: "epi", name: "EPI", description: "Casques, chaussures et gilets" },
+    { slug: "protection-collective", name: "Protection collective", description: "Filets, garde-corps et signalisation" },
+  ],
+  "finitions-decoration": [
+    { slug: "moulures", name: "Moulures", description: "Moulures et corniches décoratives" },
+    { slug: "luminaires", name: "Luminaires", description: "Spots, appliques et éclairage" },
+    { slug: "papier-peint", name: "Papier peint", description: "Papiers peints et revêtements muraux" },
+  ],
+};
+
+const SUBCATEGORY_RULES: Record<string, Array<[RegExp, string]>> = {
+  "gros-oeuvre": [[/ciment/i, "ciments-liants"], [/fer à béton/i, "aciers-armatures"], [/sable|gravier/i, "agregats"], [/parpaing|brique/i, "maconnerie-blocs"]],
+  "second-oeuvre": [[/carreau de plâtre|brique/i, "cloisons-plaques"], [/plâtre/i, "platre-enduits"], [/laine/i, "isolation"]],
+  "plomberie-sanitaire": [[/tube/i, "tubes-raccords"], [/robinet/i, "robinetterie"], [/wc/i, "sanitaires"], [/chauffe/i, "chauffe-eau"]],
+  "electricite": [[/câble/i, "cables-fils"], [/tableau|disjoncteur/i, "tableaux-protection"], [/prise/i, "appareillage"]],
+  "carrelage-revetements": [[/grès/i, "carrelage-sol"], [/faïence/i, "faience-murale"], [/parquet/i, "parquet-stratifie"]],
+  "peinture": [[/acrylique/i, "peintures-interieures"], [/glycéro/i, "peintures-exterieures"], [/enduit/i, "enduits-lissage"], [/vernis/i, "vernis-lasure"]],
+  "menuiserie": [[/planche/i, "bois-coffrage"], [/porte/i, "portes-fenetres"], [/fenêtre/i, "aluminium"]],
+  "toiture": [[/tôle|faîtière/i, "toles-couvertures"], [/membrane/i, "etancheite"], [/rive|crochet/i, "accessoires-toiture"]],
+  "outillage": [[/marteau|niveau à bulle/i, "outillage-main"], [/perforateur|meuleuse|niveau/i, "electroportatif"], [/disque/i, "consommables"]],
+  "quincaillerie": [[/vis|chevile/i, "visserie-fixation"], [/serrure/i, "serrurerie"]],
+  "securite-chantier": [[/casque|chaussures|gilet/i, "epi"], [/filet/i, "protection-collective"]],
+  "finitions-decoration": [[/moulure/i, "moulures"], [/spot/i, "luminaires"], [/papier/i, "papier-peint"]],
+};
+
+function subcategoryFor(categorySlug: string, name: string) {
+  for (const [pattern, slug] of SUBCATEGORY_RULES[categorySlug] ?? []) {
+    if (pattern.test(name)) return slug;
+  }
+  return SUBCATEGORIES[categorySlug]?.[0]?.slug;
+}
+
 type SeedProduct = [name: string, slugCategory: string, unit: Unit, price: number, brand: string, featured?: boolean];
 
 const PRODUCTS: SeedProduct[] = [
@@ -79,6 +165,10 @@ const PRODUCTS: SeedProduct[] = [
   ["Spot LED encastrable 7 W", "finitions-decoration", "UNITE", 5500, "Philips", true],
   ["Moulure décorative plafond 2 m", "finitions-decoration", "UNITE", 3800, "Local"],
   ["Papier peint intissé — rouleau 5 m²", "finitions-decoration", "M2", 7800, "Casadeco"],
+  ["Rive de toiture 2 m", "toiture", "UNITE", 5500, "Steelco"],
+  ["Crochet de fixation tuile — boîte 100", "toiture", "UNITE", 4800, "Local"],
+  ["Marteau de charpentier 600 g", "outillage", "UNITE", 7500, "Stanley"],
+  ["Niveau à bulle 60 cm", "outillage", "UNITE", 6500, "Stanley"],
 ];
 
 const SUPPLIERS = [
@@ -142,6 +232,26 @@ async function main() {
     categories.set(category.slug, record.id);
   }
 
+  const subcategories = new Map<string, string>();
+  for (const [parentSlug, children] of Object.entries(SUBCATEGORIES)) {
+    for (const [index, child] of children.entries()) {
+      const record = await db.category.upsert({
+        where: { slug: child.slug },
+        create: {
+          slug: child.slug,
+          name: child.name,
+          description: child.description,
+          position: index,
+          parentId: categories.get(parentSlug)!,
+          seoTitle: `${child.name} au Bénin — prix FCFA | E-Bâtisseurs`,
+          seoDescription: `${child.description}. Livraison chantier au Bénin, stock par dépôt et prix FCFA.`,
+        },
+        update: { name: child.name, description: child.description, position: index, parentId: categories.get(parentSlug)! },
+      });
+      subcategories.set(child.slug, record.id);
+    }
+  }
+
   const suppliers = [];
   for (const supplier of SUPPLIERS) {
     suppliers.push(
@@ -183,6 +293,7 @@ async function main() {
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/(^-|-$)/g, "");
     const supplier = suppliers[index % suppliers.length];
+    const subcategorySlug = subcategoryFor(categorySlug, name);
     const product = await db.product.upsert({
       where: { slug },
       create: {
@@ -191,6 +302,7 @@ async function main() {
         name,
         description: `${name}. Produit professionnel sélectionné par E-Bâtisseurs pour les chantiers au Bénin. Stock disponible en dépôt, livraison sur chantier à Cotonou, Porto-Novo et Abomey-Calavi.`,
         categoryId: categories.get(categorySlug)!,
+        subcategoryId: subcategorySlug ? subcategories.get(subcategorySlug) : undefined,
         supplierId: supplier.id,
         unit,
         brand,
@@ -200,7 +312,7 @@ async function main() {
         isFeatured: Boolean(featured),
         specs: { origine: "Bénin", garantie: "12 mois", conditionnement: unit },
       },
-      update: { basePriceXof: price, isFeatured: Boolean(featured) },
+      update: { basePriceXof: price, isFeatured: Boolean(featured), subcategoryId: subcategorySlug ? subcategories.get(subcategorySlug) : null },
     });
     products.push(product);
 

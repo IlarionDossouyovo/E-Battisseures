@@ -12,6 +12,8 @@ describe("Configuration des agents AIs 360", () => {
     for (const agent of AGENT_DEFINITIONS) {
       expect(agent.tools.length, agent.key).toBeGreaterThan(0);
       expect(agent.monthlyBudgetXof, agent.key).toBeGreaterThan(0);
+      expect(agent.mission.length, agent.key).toBeGreaterThan(15);
+      expect(agent.keywords.length, agent.key).toBeGreaterThan(2);
       expect(["N0", "N1", "N2", "N3"], agent.key).toContain(agent.maxAutonomy);
       for (const tool of agent.tools) {
         expect(TOOLS[tool], `${agent.key} → ${tool}`).toBeDefined();

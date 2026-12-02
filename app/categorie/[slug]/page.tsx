@@ -22,7 +22,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function CategoryPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const category = await db.category.findUnique({ where: { slug } });
+  const category = await db.category.findUnique({
+    where: { slug },
+    include: { children: { orderBy: { position: "asc" }, include: { _count: { select: { subcategoryProducts: true } } } } },
+  });
   if (!category) notFound();
 
   const result = await searchProducts({ category: slug, perPage: 24 });
@@ -44,6 +47,24 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
           Prix en FCFA, paliers dégressifs et stock par dépôt.
         </p>
       </div>
+
+      {category.children.length > 0 && (
+        <div className="mb-6 rounded-xl border p-3" style={{ borderColor: "var(--border)", background: "var(--surface)" }}>
+          <p className="mb-2 text-[10.5px] font-semibold uppercase tracking-[0.14em] faint">Sous-catégories</p>
+          <div className="flex flex-wrap gap-1.5">
+            {category.children.map((child) => (
+              <Link
+                key={child.id}
+                href={`/catalogue?categorie=${category.slug}&sous-categorie=${child.slug}`}
+                className="btn btn-sm btn-ghost"
+              >
+                {child.name}
+                <span className="ml-1 text-[10px] opacity-70">{child._count.subcategoryProducts}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="mb-5 flex flex-wrap gap-2">
         {cities.map((city) => (

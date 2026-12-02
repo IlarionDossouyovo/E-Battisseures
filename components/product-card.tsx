@@ -13,6 +13,7 @@ export type CardProduct = {
   basePriceXof: number;
   imageHue: number;
   category?: { name: string } | null;
+  subcategory?: { name: string; slug?: string } | null;
   stocks?: Array<{ quantity: number; reserved: number }>;
 };
 
@@ -37,7 +38,7 @@ export function ProductCard({ product }: { product: CardProduct }) {
             className="absolute left-2.5 top-2.5 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider"
             style={{ background: "rgba(0,0,0,.42)", color: "#fff", backdropFilter: "blur(6px)" }}
           >
-            {product.category?.name ?? "BTP"}
+            {product.subcategory?.name ?? product.category?.name ?? "BTP"}
           </span>
         </div>
       </Link>
