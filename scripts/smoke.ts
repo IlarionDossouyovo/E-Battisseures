@@ -97,6 +97,11 @@ async function main() {
     const runs = await api("/api/agents/runs");
     check("Journal agents accessible au fondateur", runs.status === 200 && Array.isArray(runs.body?.runs));
 
+    for (const path of ["/espace", "/espace/commandes", "/espace/devis", "/espace/operations", "/espace/finance", "/espace/equipe"]) {
+      const page = await fetch(`${BASE}${path}`, { headers: cookie ? { Cookie: cookie } : {}, redirect: "manual" });
+      check(`Tableau de bord ${path}`, page.status === 200, `HTTP ${page.status}`);
+    }
+
     const adminLogin = await api("/api/auth/login", {
       method: "POST",
       body: JSON.stringify({ email: "admin@electron.bj", code: totp(process.env.DEMO_TOTP_SECRET ?? "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP") }),
@@ -104,6 +109,18 @@ async function main() {
     check("Connexion ADMIN (démo)", adminLogin.status === 200 && adminLogin.body?.user?.role === "ADMIN");
     const forbidden = await api("/api/agents/runs");
     check("Agents refusés hors fondateur", forbidden.status === 403);
+
+    const clientLogin = await api("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email: "client@electron.bj", code: totp(process.env.DEMO_TOTP_SECRET ?? "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP") }),
+    });
+    check("Connexion client (démo)", clientLogin.status === 200 && clientLogin.body?.user?.role === "CLIENT_PARTICULIER");
+    const clientSpace = await fetch(`${BASE}/espace`, { headers: cookie ? { Cookie: cookie } : {}, redirect: "manual" });
+    check("Tableau de bord client", clientSpace.status === 200, `HTTP ${clientSpace.status}`);
+    const clientProjects = await fetch(`${BASE}/espace/projets`, { headers: cookie ? { Cookie: cookie } : {}, redirect: "manual" });
+    check("Projets client", clientProjects.status === 200, `HTTP ${clientProjects.status}`);
+    const clientFinance = await fetch(`${BASE}/espace/finance`, { headers: cookie ? { Cookie: cookie } : {}, redirect: "manual" });
+    check("Finance refusée au client", [307, 308].includes(clientFinance.status), `HTTP ${clientFinance.status}`);
   } else {
     check("Connexion fondateur", false, "FOUNDER_TOTP_SECRET absent");
   }

@@ -360,7 +360,8 @@ async function main() {
   const existingFounder = await db.user.findFirst({ where: { role: "FOUNDER" }, orderBy: { createdAt: "asc" } });
   const founderData = {
     email: env.founderEmail,
-    name: "B-Lyon — Fondateur ELECTRON",
+    name: env.founderName,
+    phone: env.founderPhone,
     role: "FOUNDER" as const,
     totpSecret: encryptSecret(founderSecret),
     totpEnabled: true,
@@ -371,7 +372,7 @@ async function main() {
     : await db.user.create({
         data: {
           ...founderData,
-          phone: "+22990000001",
+          phone: env.founderPhone,
           referralCode: "FOUNDER2026",
           city: "Cotonou",
         },

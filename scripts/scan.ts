@@ -34,7 +34,7 @@ async function main() {
 
   const staticRoutes = [
     "/", "/couverture", "/catalogue", "/catalogue?tri=prix_asc", "/metiers", "/blog", "/blog?categorie=Toiture", "/installer",
-    "/estimation", "/chantiers", "/panier", "/connexion", "/inscription", "/parrainage", "/paiement/simulateur",
+    "/estimation", "/chantiers", "/panier", "/connexion", "/inscription", "/parrainage", "/contact", "/paiement/simulateur",
     "/legal/cgv", "/legal/confidentialite", "/legal/mentions",
     "/sitemap.xml", "/robots.txt", "/manifest.webmanifest", "/api/health",
   ];
@@ -44,7 +44,7 @@ async function main() {
     ...categories.flatMap((c) => c.children.map((child) => `/catalogue?categorie=${c.slug}&sous-categorie=${child.slug}`)),
     ...TRADES.map((trade) => `/metiers/${trade.slug}`),
     ...BLOG_POSTS.map((post) => `/blog/${post.slug}`),
-    ...["cotonou", "abomey-calavi", "porto-novo", "seme-podji"].map((city) => `/ville/${city}`),
+    ...["cotonou", "abomey-calavi", "porto-novo", "seme-podji", "ouidah", "bohicon", "abomey", "parakou", "natitingou", "djougou", "kandi", "lokossa", "save", "banikoara"].map((city) => `/ville/${city}`),
     ...(order ? [`/commande/${order.id}`] : []),
     ...(quote ? [`/devis/${quote.token}`] : []),
   ];
@@ -92,6 +92,12 @@ async function main() {
     ["/tour-de-controle", [307, 308]],
     ["/tour-de-controle/audit", [307, 308]],
     ["/espace", [307, 308]],
+    ["/espace/commandes", [307, 308]],
+    ["/espace/devis", [307, 308]],
+    ["/espace/operations", [307, 308]],
+    ["/espace/finance", [307, 308]],
+    ["/espace/equipe", [307, 308]],
+    ["/espace/projets", [307, 308]],
     ["/api/agents/runs", [401]],
     ["/api/agents/run", [401, 405]],
     ["/api/audit", [401]],

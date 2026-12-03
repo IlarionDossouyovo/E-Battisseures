@@ -41,6 +41,28 @@ const RUN_STATUS: Record<string, string> = {
   AWAITING_APPROVAL: "Approbation requise",
 };
 
+const INVOICE_STATUS: Record<string, string> = {
+  DRAFT: "Brouillon",
+  ISSUED: "Émise",
+  PARTIALLY_PAID: "Partiellement payée",
+  PAID: "Payée",
+  VOID: "Annulée",
+};
+
+const ROLE: Record<string, string> = {
+  FOUNDER: "Fondateur",
+  ADMIN: "Administrateur",
+  MANAGER: "Manager",
+  SALES: "Vendeur",
+  WAREHOUSE: "Magasinier",
+  DRIVER: "Livreur",
+  ACCOUNTANT: "Comptable",
+  SUPPORT: "Support",
+  SUPPLIER: "Fournisseur",
+  CLIENT_PRO: "Client Pro",
+  CLIENT_PARTICULIER: "Client particulier",
+};
+
 const PAYMENT_STATUS: Record<string, string> = {
   PENDING: "En attente",
   AUTHORIZED: "Autorisé",
@@ -60,3 +82,5 @@ export const projectStatusLabel = (value: string) => label(PROJECT_STATUS, value
 export const runStatusLabel = (value: string) => label(RUN_STATUS, value);
 export const deliveryStatusLabel = (value: string) => label(DELIVERY_STATUS, value);
 export const paymentStatusLabel = (value: string) => label(PAYMENT_STATUS, value);
+export const invoiceStatusLabel = (value: string) => label(INVOICE_STATUS, value);
+export const roleLabel = (value: string) => label(ROLE, value);

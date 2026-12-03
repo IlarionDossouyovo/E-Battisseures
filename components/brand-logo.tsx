@@ -65,9 +65,9 @@ export function BrandMark({ size = 40, animated = false, className = "", title =
 
 export function BrandLockup({ size = 36, className = "" }: { size?: number; className?: string }) {
   return (
-    <span className={`flex items-center gap-2.5 ${className}`.trim()}>
+    <span className={`notranslate flex items-center gap-2.5 ${className}`.trim()} translate="no">
       <BrandMark size={size} />
-      <span className="hidden leading-tight sm:block">
+      <span className="hidden whitespace-nowrap leading-tight sm:block">
         <span className="block text-[15px] font-semibold tracking-tight">E-Bâtisseurs</span>
         <span className="block text-[10px] uppercase tracking-[0.18em]" style={{ color: "var(--text-faint)" }}>
           by ELECTRON

@@ -4,6 +4,8 @@ import { unitLabel } from "@/lib/units";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
+import { getPrincipal } from "@/lib/auth-context";
+import { isStaffRole } from "@/lib/dashboard";
 import { formatXof } from "@/lib/money";
 import { Icon } from "@/components/icons";
 
@@ -28,6 +30,9 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
     include: { lines: true, payments: true, invoices: true, delivery: true, warehouse: true },
   });
   if (!order) notFound();
+
+  const principal = await getPrincipal();
+  if (order.userId && principal?.id !== order.userId && !isStaffRole(principal?.role ?? "CLIENT_PARTICULIER")) notFound();
 
   const activeIndex = STEPS.indexOf(order.status as (typeof STEPS)[number]);
   const pendingPayment = order.payments.find((p) => p.status === "PENDING");

@@ -6,9 +6,15 @@ import { useEffect, useState } from "react";
 import { Icon } from "./icons";
 import { BrandLockup } from "./brand-logo";
 import { ThemeToggle } from "./theme-toggle";
+import { LanguageSwitcher } from "./language-switcher";
 import { useCart } from "./cart-provider";
 
 type SessionUser = { id: string; email: string; name: string; role: string };
+
+function shortName(name: string) {
+  const parts = name.trim().split(/\s+/);
+  return parts.find((part) => /[a-zà-ÿ]/.test(part)) ?? parts[0] ?? name;
+}
 
 export function SiteHeader() {
   const { count, ready } = useCart();
@@ -34,7 +40,7 @@ export function SiteHeader() {
       style={{ background: "color-mix(in srgb, var(--bg) 86%, transparent)" }}
     >
       <div className="container-ebat flex h-16 items-center gap-4">
-        <Link href="/" aria-label="E-Bâtisseurs — accueil">
+        <Link href="/" className="shrink-0" aria-label="E-Bâtisseurs — accueil">
           <BrandLockup size={36} />
         </Link>
 
@@ -58,6 +64,7 @@ export function SiteHeader() {
           <Link href="/installer" className="btn btn-ghost !p-2" aria-label="Installer l'application" title="Installer l'application">
             <Icon name="download" size={18} />
           </Link>
+          <LanguageSwitcher />
           <ThemeToggle />
           <Link href="/panier" className="btn btn-ghost !p-2 relative" aria-label="Panier">
             <Icon name="cart" size={19} />
@@ -72,10 +79,14 @@ export function SiteHeader() {
           </Link>
 
           {user ? (
+            <div className="flex items-center gap-1.5">
+              <Link href="/espace" className="btn btn-sm hidden xl:inline-flex">
+                <Icon name="home" size={15} /> Mon espace
+              </Link>
             <div className="relative">
               <button type="button" onClick={() => setOpen(!open)} className="btn btn-sm gap-2">
                 <Icon name="user" size={15} />
-                <span className="hidden max-w-28 truncate sm:inline">{user.name.split(" ")[0]}</span>
+                <span className="hidden max-w-28 truncate sm:inline">{shortName(user.name)}</span>
               </button>
               {open && (
                 <div className="surface absolute right-0 top-12 w-60 overflow-hidden p-1.5 fade-up" style={{ zIndex: 50 }}>
@@ -98,6 +109,7 @@ export function SiteHeader() {
                   </button>
                 </div>
               )}
+            </div>
             </div>
           ) : (
             <Link href="/connexion" className="btn btn-primary btn-sm">Connexion</Link>

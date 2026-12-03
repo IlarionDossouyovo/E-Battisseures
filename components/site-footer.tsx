@@ -8,7 +8,7 @@ export function SiteFooter() {
     <footer className="mt-24 border-t" style={{ background: "var(--bg-elevated)" }}>
       <div className="container-ebat grid gap-10 py-14 md:grid-cols-4">
         <div className="md:col-span-2">
-          <div className="flex items-center gap-2.5">
+          <div className="notranslate flex items-center gap-2.5" translate="no">
             <BrandMark size={36} />
             <div>
               <p className="text-sm font-semibold">E-Bâtisseurs by ELECTRON</p>
@@ -39,7 +39,8 @@ export function SiteFooter() {
             <li><Link href="/installer" className="hover:underline">Installer l&apos;application</Link></li>
             <li><Link href="/estimation" className="hover:underline">Estimation par photo</Link></li>
             <li><Link href="/chantiers" className="hover:underline">Comptes Pro</Link></li>
-            <li><Link href="/espace" className="hover:underline">Suivi de commande</Link></li>
+            <li><Link href="/espace" className="hover:underline">Espace client & équipe</Link></li>
+            <li><Link href="/contact" className="hover:underline">Contact</Link></li>
             <li><Link href="/parrainage" className="hover:underline">Parrainage</Link></li>
             <li><Link href="/paiement/simulateur" className="hover:underline">Simulateur de paiement</Link></li>
             <li><Link href="/couverture" className="hover:underline">Page de couverture</Link></li>
@@ -55,28 +56,24 @@ export function SiteFooter() {
             <li><Link href="/legal/confidentialite" className="hover:underline">Confidentialité</Link></li>
             <li><Link href="/legal/mentions" className="hover:underline">Mentions légales</Link></li>
             <li>
-              {env.whatsappConfigured ? (
-                <a
-                  href={`https://wa.me/${env.whatsappNumber}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 hover:underline"
-                >
-                  <Icon name="whatsapp" size={14} /> WhatsApp
-                </a>
-              ) : (
-                <span className="inline-flex items-center gap-1.5 faint" title="Numéro WhatsApp professionnel à configurer">
-                  <Icon name="whatsapp" size={14} /> WhatsApp bientôt
-                </span>
-              )}
+              <a
+                href={`https://wa.me/${env.whatsappNumber}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 hover:underline"
+              >
+                <Icon name="whatsapp" size={14} /> WhatsApp {env.founderPhone}
+              </a>
             </li>
+            <li><a href={`tel:${env.secondaryPhone.replace(/\s/g, "")}`} className="hover:underline">{env.secondaryPhone}</a></li>
+            <li><a href="mailto:electronbusiness07@gmail.com" className="hover:underline">electronbusiness07@gmail.com</a></li>
           </ul>
         </div>
       </div>
       <div className="border-t">
         <div className="container-ebat flex flex-col gap-2 py-5 text-xs faint sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} ELECTRON Group — Bénin. Tous droits réservés.</p>
-          <p>FCFA par défaut · Français · Mode basse connectivité</p>
+          <p>FCFA par défaut · Français + 15 langues · Mode basse connectivité</p>
         </div>
       </div>
     </footer>

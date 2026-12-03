@@ -1,6 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { detectLanguage, normalizeLanguage } from "@/lib/languages";
 
 const SESSION_COOKIE = "ebat_session";
+const LANGUAGE_COOKIE = "ebat_lang";
+const TRANSLATE_COOKIE = "googtrans";
+const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
 /**
  * Première barrière : rejet rapide des requêtes non authentifiées vers le domaine fondateur.
@@ -27,6 +31,22 @@ export function middleware(request: NextRequest) {
   }
   if (pathname.startsWith("/tour-de-controle")) {
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
+
+  if (!pathname.startsWith("/api/")) {
+    const existing = normalizeLanguage(request.cookies.get(LANGUAGE_COOKIE)?.value);
+    const language = existing ?? detectLanguage(
+      request.headers.get("x-vercel-ip-country") ?? request.headers.get("cf-ipcountry"),
+      request.headers.get("accept-language"),
+    );
+
+    if (!existing) {
+      response.cookies.set(LANGUAGE_COOKIE, language, { path: "/", maxAge: COOKIE_MAX_AGE, sameSite: "lax" });
+    }
+
+    if (language === "fr" && request.cookies.get(TRANSLATE_COOKIE)) {
+      response.cookies.delete(TRANSLATE_COOKIE);
+    }
   }
   return response;
 }

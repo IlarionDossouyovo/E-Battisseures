@@ -22,7 +22,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/installer",
     "/estimation",
     "/chantiers",
+    "/inscription",
     "/parrainage",
+    "/contact",
+    "/paiement/simulateur",
     "/legal/cgv",
     "/legal/confidentialite",
     "/legal/mentions",
@@ -59,7 +62,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly" as const,
       priority: 0.6,
     })),
-    ...["cotonou", "abomey-calavi", "porto-novo", "seme-podji"].map((city) => ({
+    ...["cotonou", "abomey-calavi", "porto-novo", "seme-podji", "ouidah", "bohicon", "abomey", "parakou", "natitingou", "djougou", "kandi", "lokossa", "save", "banikoara"].map((city) => ({
       url: `${base}/ville/${city}`,
       lastModified: new Date(),
       changeFrequency: "weekly" as const,

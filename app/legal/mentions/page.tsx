@@ -1,3 +1,4 @@
+import { env } from "@/lib/env";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Mentions légales" };
@@ -14,12 +15,12 @@ export default function MentionsPage() {
           <p className="mt-2">
             ELECTRON Group — E-Bâtisseurs<br />
             Cotonou, Bénin<br />
-            Contact : contact@electron.bj · +229 90 00 00 01
+            Contact : electronbusiness07@gmail.com · {env.founderPhone} · {env.secondaryPhone}
           </p>
         </section>
         <section>
           <h2 className="text-base font-semibold" style={{ color: "var(--text)" }}>Directeur de publication</h2>
-          <p className="mt-2">B-Lyon, fondateur ELECTRON.</p>
+          <p className="mt-2">{env.founderName}, fondateur ELECTRON.</p>
         </section>
         <section>
           <h2 className="text-base font-semibold" style={{ color: "var(--text)" }}>Hébergement</h2>
